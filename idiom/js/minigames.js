@@ -456,7 +456,7 @@ export function renderAdventureMap() {
   const ultimateStatusText = isUltimateClaimed ? "已完成 🐉" : (isUltimateReady ? "領取 ✨" : "期待中");
 
   const ultimateNode = document.createElement("div");
-  ultimateNode.className = `path-node boss-node path-pos-0 ${ultimateStatusClass}`;
+  ultimateNode.className = `path-node boss-node ${ultimateStatusClass}`;
   if (allLevelsCompleted) {
     ultimateNode.dataset.currentAdventureTarget = "true";
   }
@@ -491,11 +491,10 @@ export function renderAdventureMap() {
     });
   }
   
-  if (currentPathContainer) {
-    currentPathContainer.appendChild(ultimateNode);
-  } else {
-    container.appendChild(ultimateNode);
-  }
+  const finale = document.createElement("div");
+  finale.className = "adventure-map-finale";
+  finale.appendChild(ultimateNode);
+  container.appendChild(finale);
 
   // Use requestAnimationFrame to ensure nodes are laid out before drawing SVG paths
   requestAnimationFrame(() => {

@@ -10,6 +10,7 @@ import { showToast, updateProfileBar, getRubyHTML, updateCurrencyDisplays, showD
 import { DAILY_MISSIONS, ensureDailyMissions, claimDailyMission, recordDailyMissionProgress } from './daily-missions.js';
 import { renderSocialRewardsPanel } from './social-rewards.js';
 import { shareIdiomCardUnlock, shareMascotGrowth } from './share.js';
+import { loadSpineMascotStage, playSpineMascotReaction } from './spine-mascot.js';
 
 // A. 閃卡稀有度對照
 export function getIdiomRarity(idiomId) {
@@ -366,6 +367,7 @@ export function petTouchAction() {
   const petDisplay = document.getElementById("pet-display-container");
   petDisplay.classList.add("spin-pet");
   setTimeout(() => petDisplay.classList.remove("spin-pet"), 600);
+  playSpineMascotReaction("touch");
   
   const dialogs = [
     "嘻嘻，好癢喔！ 🐛✨",
@@ -422,6 +424,7 @@ export function petFeedAction() {
   const petDisplay = document.getElementById("pet-display-container");
   petDisplay.classList.add("bounce-pet");
   setTimeout(() => petDisplay.classList.remove("bounce-pet"), 500);
+  playSpineMascotReaction("feed");
   
   const dialogs = [
     "嚼嚼嚼...知識糖果真好吃！ 🍬",
@@ -1138,6 +1141,18 @@ export function renderSubScreenHome() {
   else if (gameState.level >= 8) activeIndex = 4;
   else if (gameState.level >= 5) activeIndex = 3;
   else if (gameState.level >= 3) activeIndex = 2;
+
+  const petContainer = document.getElementById("pet-display-container");
+  if (petContainer) {
+    petContainer.dataset.mascotStage = String(activeIndex);
+    if (!petContainer.dataset.spineTapBound) {
+      petContainer.dataset.spineTapBound = "1";
+      petContainer.addEventListener("click", () => {
+        playSpineMascotReaction("touch");
+      });
+    }
+  }
+  loadSpineMascotStage(activeIndex);
   
   for (let i = 1; i <= 7; i++) {
     const el = document.getElementById(`evo-step-${i}`);
@@ -1148,6 +1163,21 @@ export function renderSubScreenHome() {
         el.className = "evo-step";
       } else {
         el.className = "evo-step locked";
+      }
+      if (!el.dataset.evoPreviewBound) {
+        el.dataset.evoPreviewBound = "1";
+        el.addEventListener("click", () => {
+          let maxUnlocked = 1;
+          if (gameState.level >= 16) maxUnlocked = 7;
+          else if (gameState.level >= 13) maxUnlocked = 6;
+          else if (gameState.level >= 11) maxUnlocked = 5;
+          else if (gameState.level >= 8) maxUnlocked = 4;
+          else if (gameState.level >= 5) maxUnlocked = 3;
+          else if (gameState.level >= 3) maxUnlocked = 2;
+          if (i > maxUnlocked) return;
+          sounds.playClick();
+          loadSpineMascotStage(i).then(() => playSpineMascotReaction("touch"));
+        });
       }
     }
   }

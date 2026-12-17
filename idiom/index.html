@@ -25,7 +25,7 @@
     rel="stylesheet">
 
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="styles.css?v=1.0.43-2026-08-07-142524">
+  <link rel="stylesheet" href="styles.css?v=1.0.43-2026-12-17-190614">
 </head>
 
 <body>
@@ -115,10 +115,10 @@
       <header class="profile-bar">
         <div class="profile-main-row">
           <div class="user-avatar-group">
-            <div class="avatar-ring"
-              style="overflow: hidden; border: 2px solid var(--accent); background: rgba(255, 255, 255, 0.5);">
-              <img id="user-avatar-img" src="assets/mascots/mascot_stage1.webp" alt="頭像"
-                style="width: 100%; height: 100%; object-fit: contain;">
+            <div class="avatar-ring">
+              <canvas id="user-avatar-spine-canvas" class="avatar-spine-canvas" width="128" height="128" hidden></canvas>
+              <img id="user-avatar-img" src="assets/mascots/avatar_stage1.webp" alt="頭像"
+                style="width: 100%; height: 100%; object-fit: cover;">
             </div>
             <div class="user-info">
               <div class="user-name" id="user-name">成語小達人</div>
@@ -173,7 +173,7 @@
 
 
             <!-- Mode 1: Guess by Image -->
-            <div class="mode-card" id="mode-image">
+            <div class="mode-card mode-card-featured" id="mode-image">
               <div class="mode-icon"><img src="assets/icons/mode_image.png"
                   style="width: 100%; height: 100%; object-fit: contain; border-radius: inherit; transform: scale(1.15);"
                   alt="看圖猜成語"></div>
@@ -475,12 +475,15 @@
         <div class="sub-screen active" id="sub-screen-home">
           <!-- Mascot Pet Area -->
           <div class="pet-area-container">
-            <div class="pet-bubble-speech" id="pet-bubble-speech">主人，今天我們要學什麼成語呢？ 📖</div>
+            <div class="pet-stage-scene">
+              <div class="pet-bubble-speech" id="pet-bubble-speech">主人，今天我們要學什麼成語呢？ 📖</div>
 
-            <div class="pet-display-wrapper" style="margin-bottom: 8px;">
-              <div class="pet-display" id="pet-display-container">
-                <img id="pet-display-img" src="assets/mascots/mascot_stage1.webp" alt="小書蟲"
-                  style="width: 110px; height: 110px; object-fit: contain;">
+              <div class="pet-display-wrapper">
+                <div class="pet-display" id="pet-display-container">
+                  <canvas class="pet-spine-canvas" id="pet-spine-canvas" width="400" height="400" hidden></canvas>
+                  <img id="pet-display-img" src="assets/mascots/mascot_stage1.webp" alt="小書蟲"
+                    style="width: 176px; height: 176px; object-fit: contain;">
+                </div>
               </div>
             </div>
 
@@ -520,24 +523,24 @@
           <!-- Evolution Timeline Preview -->
           <div class="pet-card evolution-preview" style="margin-top: 15px; padding: 15px;">
             <div
-              style="font-size: 14.4px; font-weight: bold; color: var(--text-dark); margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
+              style="font-size: 14.4px; font-weight: bold; color: var(--dark); margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
               <span>🧬</span> 小書蟲進化路線預覽
             </div>
             <div class="evolution-steps"
               style="display: flex; justify-content: space-between; align-items: center; font-size: 18.4px; background: rgba(0,0,0,0.02); padding: 10px; border-radius: 12px; overflow-x: auto; gap: 4px; border: 1px solid #EAECEF;">
-              <span class="evo-step" id="evo-step-1" title="寶寶小書蟲 (Lv.1)">🐛</span>
+              <span class="evo-step" id="evo-step-1" title="寶寶小書蟲 (Lv.1)"><img src="assets/mascots/avatar_stage1.webp" alt="寶寶小書蟲"></span>
               <span class="evo-arrow">➡️</span>
-              <span class="evo-step" id="evo-step-2" title="發光小書蟲 (Lv.3)">✨</span>
+              <span class="evo-step" id="evo-step-2" title="發光小書蟲 (Lv.3)"><img src="assets/mascots/avatar_stage2.webp" alt="發光小書蟲"></span>
               <span class="evo-arrow">➡️</span>
-              <span class="evo-step" id="evo-step-3" title="秀才眼鏡蟲 (Lv.5)">👓</span>
+              <span class="evo-step" id="evo-step-3" title="秀才眼鏡蟲 (Lv.5)"><img src="assets/mascots/avatar_stage3.webp" alt="秀才眼鏡蟲"></span>
               <span class="evo-arrow">➡️</span>
-              <span class="evo-step" id="evo-step-4" title="狀元學者蟲 (Lv.8)">🎓</span>
+              <span class="evo-step" id="evo-step-4" title="狀元學者蟲 (Lv.8)"><img src="assets/mascots/avatar_stage4.webp" alt="狀元學者蟲"></span>
               <span class="evo-arrow">➡️</span>
-              <span class="evo-step" id="evo-step-5" title="七彩羽化蝶 (Lv.11)">🦋</span>
+              <span class="evo-step" id="evo-step-5" title="七彩羽化蝶 (Lv.11)"><img src="assets/mascots/avatar_stage5.webp" alt="七彩羽化蝶"></span>
               <span class="evo-arrow">➡️</span>
-              <span class="evo-step" id="evo-step-6" title="金冠蝴蝶王 (Lv.13)">👑</span>
+              <span class="evo-step" id="evo-step-6" title="金冠蝴蝶王 (Lv.13)"><img src="assets/mascots/avatar_stage6.webp" alt="金冠蝴蝶王"></span>
               <span class="evo-arrow">➡️</span>
-              <span class="evo-step" id="evo-step-7" title="九天化神龍 (Lv.16)">🐉</span>
+              <span class="evo-step" id="evo-step-7" title="九天化神龍 (Lv.16)"><img src="assets/mascots/avatar_stage7.webp" alt="九天化神龍"></span>
             </div>
           </div>
 
@@ -583,7 +586,7 @@
               <h3>學習成果</h3>
               <p>整理本週學會、常錯成語與建議複習清單。</p>
             </div>
-            <span class="report-hero-icon">📈</span>
+            <span class="report-hero-icon"><img src="assets/icons/ui_report.webp" alt="" style="width:100%;height:100%;object-fit:contain"></span>
           </div>
 
           <div class="report-summary-grid">
@@ -632,7 +635,9 @@
     <section id="game-screen" class="app-screen">
       <!-- Game Top Header -->
       <header class="game-header">
-        <button id="game-back-btn" class="circle-btn" aria-label="返回"><span aria-hidden="true">🔙</span></button>
+        <button id="game-back-btn" class="circle-btn" type="button">
+          <span aria-hidden="true">←</span>離開
+        </button>
         <div class="game-title-center">
           <span id="game-mode-name">看圖猜成語</span>
         </div>
@@ -674,19 +679,19 @@
     <!-- BOTTOM TAB NAVIGATION BAR (主導覽列) -->
     <nav class="bottom-nav" id="bottom-nav" style="display: none;">
       <button class="nav-item active" id="nav-mascot">
-        <span class="nav-icon">🏠</span>
+        <span class="nav-icon"><img class="nav-icon-img" src="assets/icons/ui_home.webp" alt=""></span>
         <span class="nav-text">小屋</span>
       </button>
       <button class="nav-item" id="nav-adventure">
-        <span class="nav-icon">🗺️</span>
+        <span class="nav-icon"><img class="nav-icon-img" src="assets/icons/ui_map.webp" alt=""></span>
         <span class="nav-text">冒險</span>
       </button>
       <button class="nav-item" id="nav-library">
-        <span class="nav-icon">📚</span>
+        <span class="nav-icon"><img class="nav-icon-img" src="assets/icons/ui_library.webp" alt=""></span>
         <span class="nav-text">圖鑑</span>
       </button>
       <button class="nav-item" id="nav-achievements">
-        <span class="nav-icon">🏆</span>
+        <span class="nav-icon"><img class="nav-icon-img" src="assets/icons/ui_trophy.webp" alt=""></span>
         <span class="nav-text">榮譽榜</span>
       </button>
     </nav>
@@ -699,7 +704,7 @@
   <div class="modal-overlay" id="map-event-intro-modal" role="dialog" aria-modal="true">
     <div class="modal-card celebrate-card">
       <button class="modal-close" id="map-event-intro-close" aria-label="關閉">×</button>
-      <div class="celebrate-emoji" style="font-size:64px; margin-bottom:10px;">🎁</div>
+      <div class="celebrate-emoji" style="margin-bottom:10px;"><img src="assets/icons/ui_chest.webp" alt="" class="celebrate-img"></div>
       <h2>幸運遭遇！</h2>
       <p style="margin-bottom:20px; font-weight:700;">你遇到了一個神秘寶箱，快來回答一題快問快答，拿走豐富獎勵吧！</p>
       <button class="btn btn-primary btn-large" style="width:100%;"
@@ -738,7 +743,7 @@
   <!-- Modal 2: Round Complete Celebration (關卡完成慶祝彈出視窗) -->
   <div class="modal-overlay" id="complete-modal" role="dialog" aria-modal="true">
     <div class="modal-card celebrate-card">
-      <div class="celebrate-emoji">🎉</div>
+      <div class="celebrate-emoji"><img src="assets/icons/ui_celebrate.webp" alt="" class="celebrate-img"></div>
       <h2 id="complete-title">恭喜完成挑戰！</h2>
       <p id="complete-subtitle">你做得太棒了！</p>
 
@@ -803,7 +808,7 @@
   <!-- Modal 5: Time's Up Celebration (計時挑戰結束視窗) -->
   <div class="modal-overlay" id="time-up-modal" role="dialog" aria-modal="true">
     <div class="modal-card celebrate-card time-up-card">
-      <div class="celebrate-emoji">⏰</div>
+      <div class="celebrate-emoji"><img src="assets/icons/ui_clock.webp" alt="" class="celebrate-img"></div>
       <h2>時間到！</h2>
       <p>你的極限挑戰結束囉！</p>
 
@@ -892,7 +897,8 @@
   <!-- Modal 3: Level Description Dialog (升級提示) -->
   <div class="toast" id="toast-message"></div>
 
-  <script type="module" src="app.js?v=1.0.43-2026-08-07-142524"></script>
+  <script src="js/vendor/spine-webgl.min.js"></script>
+  <script type="module" src="app.js?v=1.0.43-2026-12-17-190614"></script>
 </body>
 
 </html>

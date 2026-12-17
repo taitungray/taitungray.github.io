@@ -21,6 +21,8 @@
   --light: #FFFFFF;           /* 白色 */
   --gray-light: #F7F9FC;      /* 淺灰底色 */
   --gray: #9E9E9E;            /* 灰色字體 */
+  --storybook-border: #EAECEF;
+  --storybook-lip: #E2E6EC;
   --shadow: 0 8px 24px rgba(255, 139, 148, 0.15);
   --shadow-hover: 0 12px 30px rgba(255, 139, 148, 0.25);
   
@@ -1197,6 +1199,13 @@ body.native-app .app-screen {
 .drag-scrollable.is-dragging { cursor: grabbing; user-select: none; }
 
 
+/* 3D clay UI icons */
+.nav-icon { display: inline-flex; align-items: center; justify-content: center; }
+.nav-icon-img { width: 30px; height: 30px; object-fit: contain; display: block; filter: drop-shadow(0 2px 3px rgba(80, 50, 40, 0.18)); }
+.nav-item:not(.active) .nav-icon-img { filter: grayscale(0.55) opacity(0.72) drop-shadow(0 1px 2px rgba(0,0,0,0.1)); }
+.celebrate-img { width: 96px; height: 96px; object-fit: contain; display: block; margin: 0 auto; filter: drop-shadow(0 6px 8px rgba(80, 50, 40, 0.2)); }
+.report-hero-icon { padding: 6px; }
+
 /* --- Bundled: css/04-screens.css --- */
 /* ==========================================
    1. SPLASH SCREEN (首頁)
@@ -1274,7 +1283,7 @@ body.native-app .app-screen {
 .item-4 { bottom: 20%; right: 8%; animation: floatItem1 5s ease-in-out infinite alternate; }
 .item-5 { top: 5%; right: 38%; animation: floatItem2 9s ease-in-out infinite alternate; opacity: 0.2; }
 .item-6 { top: 48%; left: 6%; animation: floatItem3 6s ease-in-out infinite alternate; }
-.item-7 { bottom: 10%; left: 35%; animation: floatItem1 8s ease-in-out infinite alternate; }
+.item-7 { bottom: 18%; left: 14%; animation: floatItem1 8s ease-in-out infinite alternate; }
 
 @keyframes floatItem1 {
   0% { transform: translateY(0) rotate(0deg); }
@@ -1290,10 +1299,10 @@ body.native-app .app-screen {
 }
 
 .mascot-container {
-  width: 190px;
-  height: 190px;
-  margin-bottom: 30px;
-  border-radius: 28px;
+  width: 204px;
+  height: 204px;
+  margin-bottom: 28px;
+  border-radius: 30px;
   background: rgba(255, 255, 255, 0.45);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
@@ -1346,12 +1355,14 @@ body.native-app .app-screen {
 .game-title {
   font-size: var(--text-3xl);
   font-weight: 900;
-  background: linear-gradient(135deg, #FF6B76 0%, #FFAA64 50%, #FF8B94 100%);
+  background: linear-gradient(180deg, #FF4D62 0%, #FF7A59 58%, #FFB03A 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 4px 10px rgba(255, 107, 118, 0.25));
-  margin-bottom: 42px;
-  letter-spacing: 0;
+  filter:
+    drop-shadow(0 2px 0 rgba(255, 255, 255, 0.95))
+    drop-shadow(0 6px 14px rgba(227, 62, 80, 0.32));
+  margin-bottom: 38px;
+  letter-spacing: 0.02em;
   animation: titleWobble 4s ease-in-out infinite alternate;
 }
 @keyframes titleWobble {
@@ -1365,13 +1376,13 @@ body.native-app .app-screen {
   font-weight: 900;
   border-radius: 40px;
   color: #FFFFFF;
-  background: linear-gradient(135deg, #FF6B76 0%, #FF8B94 50%, #FFA726 100%);
+  background: linear-gradient(180deg, #FF6B7B 0%, #EE465A 55%, #E0354A 100%);
   background-size: 200% auto;
-  box-shadow: 0 10px 30px rgba(255, 107, 118, 0.45);
-  animation: pulseButton 1.5s infinite alternate ease-in-out, gradientMove 4s infinite linear;
-  border: 3px solid rgba(255, 255, 255, 0.3);
-  text-shadow: 0 2px 4px rgba(0,0,0,0.15);
-  letter-spacing: 0;
+  box-shadow: 0 7px 0 #B92538, 0 14px 28px rgba(227, 62, 80, 0.42);
+  animation: pulseButton 1.8s infinite alternate ease-in-out;
+  border: 3px solid rgba(255, 255, 255, 0.65);
+  text-shadow: 0 2px 4px rgba(130, 15, 30, 0.28);
+  letter-spacing: 0.03em;
 }
 
 @keyframes gradientMove {
@@ -1530,15 +1541,30 @@ body.native-app .app-screen {
 }
 
 .avatar-ring {
-  width: 38px;
-  height: 38px;
+  width: 50px;
+  height: 50px;
+  flex: 0 0 50px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--accent) 0%, var(--primary) 100%);
+  overflow: hidden;
+  border: 2.5px solid #FFB3BA;
+  background: radial-gradient(circle at 50% 45%, #FFFFFF 0%, #FFF0F3 100%);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: var(--text-xl);
-  box-shadow: 0 4px 8px rgba(255, 139, 148, 0.2);
+  box-shadow: 0 4px 10px rgba(255, 139, 148, 0.24);
+  cursor: pointer;
+  transition: transform 0.16s ease;
+}
+
+.avatar-ring:active {
+  transform: scale(0.92);
+}
+
+.avatar-spine-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .user-info {
@@ -1873,6 +1899,15 @@ body.native-app .app-screen {
   gap: 8px;
 }
 
+#challenge-view {
+  padding-top: 22px;
+}
+
+#challenge-view .section-title {
+  margin-top: 4px !important;
+  margin-bottom: 16px;
+}
+
 /* 遊戲模式選擇卡片 */
 .mode-grid {
   display: grid;
@@ -1883,7 +1918,7 @@ body.native-app .app-screen {
 
 .mode-card {
   background: var(--light);
-  border-radius: var(--card-radius);
+  border-radius: 20px;
   padding: 14px 11px;
   display: flex;
   flex-direction: column;
@@ -1896,6 +1931,52 @@ body.native-app .app-screen {
   position: relative;
   border: 3px solid #FFFFFF;
   min-height: 168px;
+}
+
+.mode-card.mode-card-featured {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  text-align: left;
+  min-height: 112px;
+  padding: 16px 18px;
+  gap: 16px;
+  background: linear-gradient(135deg, #FFF7F5 0%, #FFFFFF 55%, #FFF0F3 100%);
+  border: 2.5px solid #FFD6DC;
+  box-shadow: 0 6px 0 #F4C2C9, 0 12px 24px rgba(255, 90, 107, 0.14);
+}
+
+.mode-card.mode-card-featured::after {
+  content: "⭐ 經典推薦";
+  position: absolute;
+  top: -10px;
+  right: 14px;
+  background: linear-gradient(135deg, #FF5A6B, #FF8B60);
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 900;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 4px 10px rgba(227, 62, 80, 0.28);
+}
+
+.mode-card.mode-card-featured .mode-icon {
+  width: 76px;
+  height: 76px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #FFF1F2 0%, #FFE4E6 100%);
+}
+
+.mode-card.mode-card-featured .mode-info {
+  align-items: flex-start;
+}
+
+.mode-card.mode-card-featured .mode-info p {
+  text-align: left;
+}
+
+.mode-card.mode-card-featured .badge {
+  margin-top: 2px;
 }
 
 .mode-card:hover {
@@ -2116,25 +2197,25 @@ body.native-app .app-screen {
 }
 
 .library-filter-panel {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 4px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 2px 0;
+  margin-bottom: 6px;
+  flex-shrink: 0;
 }
 
 .library-filter-select,
 .card-set-sort-select {
   width: 100%;
-  min-height: 38px;
-  line-height: 1.2;
+  min-height: 36px;
   border: 2px solid #E1E6EB;
   border-radius: 12px;
   background: #FFFFFF;
   color: var(--dark);
   font-size: var(--text-xs);
   font-weight: 900;
-  padding: 6px 10px;
+  padding: 0 6px;
   outline: none;
   white-space: nowrap;
   overflow: hidden;
@@ -2152,22 +2233,38 @@ body.native-app .app-screen {
 }
 
 .library-filter-panel .library-filter-select {
-  width: auto;
-  min-width: 128px;
-  flex: 0 1 auto;
+  width: 100%;
+  min-width: 0;
 }
 
 .library-filter-summary {
   color: #64748B;
   font-size: var(--text-xs);
   font-weight: 800;
-  padding: 0 2px;
+  padding: 0 2px 6px;
+  flex-shrink: 0;
 }
 
-@media (max-width: 420px) {
-  .library-filter-panel .library-filter-select {
-    width: 100%;
-  }
+.library-card-set-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  padding: 3px 10px;
+  margin-top: 2px;
+  border-radius: 999px;
+  background: #F1F5F9;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.library-card-set-chip.empty {
+  color: #94A3B8;
+  background: #F8FAFC;
 }
 
 .library-grid {
@@ -2436,6 +2533,33 @@ body.native-app .app-screen {
   gap: 8px;
   margin-bottom: 8px;
   flex-shrink: 0;
+}
+
+#game-back-btn {
+  width: auto;
+  flex-basis: auto;
+  aspect-ratio: auto;
+  gap: 5px;
+  padding: 0 12px;
+  border: 1px solid #ded9eb;
+  border-radius: 12px;
+  background: #f3effa;
+  box-shadow: 0 2px 0 #e5deee;
+  color: #4b3b66;
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+#game-back-btn:hover {
+  background: #ece5f7;
+  box-shadow: 0 2px 0 #ded9eb;
+  transform: none;
+}
+
+#game-back-btn:active {
+  box-shadow: none;
+  transform: translateY(2px);
 }
 
 .game-title-center {
@@ -3806,7 +3930,7 @@ body.native-app .app-screen {
 
 /* --- 子頁面一：書蟲小屋 --- */
 .pet-area-container {
-  padding: 12px 14px 24px;
+  padding: 6px 10px 24px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -3814,9 +3938,76 @@ body.native-app .app-screen {
   width: 100%;
 }
 
+.pet-stage-scene {
+  width: min(100%, 368px);
+  padding: 8px 14px 14px;
+  margin-bottom: 10px;
+  border-radius: 28px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  overflow: visible;
+}
+
+.pet-spine-canvas {
+  width: 196px;
+  height: 196px;
+  display: block;
+  filter: drop-shadow(0 8px 14px rgba(45, 48, 71, 0.16));
+  pointer-events: none;
+}
+
+.pet-display[data-spine-active="1"].bounce-pet,
+.pet-display[data-spine-active="1"].spin-pet {
+  animation: none !important;
+}
+
+.pet-stage-scene > *:not(.pet-lottie-ambient) {
+  position: relative;
+  z-index: 1;
+}
+
 .pet-display-wrapper {
-  animation: petFloat 4s ease-in-out infinite;
-  margin: 10px 0 20px;
+  margin: 4px 0 6px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.pet-display-wrapper::before {
+  content: '';
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 160px;
+  height: 30px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #B8EBD0 0%, #80D4AC 100%);
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 5px 0 #57B589, 0 10px 18px rgba(87, 181, 137, 0.25);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.pet-display-wrapper::after {
+  content: '';
+  position: absolute;
+  bottom: 23px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 112px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(45, 71, 58, 0.22) 0%, rgba(45, 71, 58, 0) 72%);
+  pointer-events: none;
+  z-index: 0;
 }
 
 @keyframes petFloat {
@@ -3875,13 +4066,98 @@ body.native-app .app-screen {
   font-size: var(--text-5xl);
   margin-bottom: 4px;
   cursor: pointer;
-  transition: transform 0.2s;
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
   user-select: none;
+  position: relative;
+  z-index: 1;
+}
+
+.pet-display:active {
+  transform: scale(1.08, 0.88);
 }
 
 .pet-display img {
-  width: 100px !important;
-  height: 100px !important;
+  width: 176px !important;
+  height: 176px !important;
+  filter: drop-shadow(0 8px 14px rgba(45, 48, 71, 0.16));
+  transform-origin: bottom center;
+  animation: stageBabyWiggle 3.0s ease-in-out infinite;
+}
+
+/* Stage 1: 寶寶小書蟲 - Q彈搖擺 */
+.pet-display[data-mascot-stage="1"] img {
+  animation: stageBabyWiggle 2.8s ease-in-out infinite;
+}
+
+/* Stage 2: 發光小書蟲 - 閃亮微跳 */
+.pet-display[data-mascot-stage="2"] img {
+  animation: stageGlowBob 3.2s ease-in-out infinite;
+}
+
+/* Stage 3: 秀才眼鏡蟲 - 看書點頭 */
+.pet-display[data-mascot-stage="3"] img {
+  animation: stageScholarNod 3.8s ease-in-out infinite;
+}
+
+/* Stage 4: 狀元學者蟲 - 得意晃動 */
+.pet-display[data-mascot-stage="4"] img {
+  animation: stageChampionSway 3.5s ease-in-out infinite;
+}
+
+/* Stage 5 & 6: 蝴蝶形態 - 輕盈空中飛舞 */
+.pet-display[data-mascot-stage="5"] img,
+.pet-display[data-mascot-stage="6"] img {
+  transform-origin: center center;
+  animation: stageButterflyHover 3.4s ease-in-out infinite;
+}
+
+/* Stage 7: 九天化神龍 - 沉穩御風懸浮與神龍光暈 */
+.pet-display[data-mascot-stage="7"] img {
+  transform-origin: center center;
+  animation: stageDragonMajestic 3.8s ease-in-out infinite;
+}
+
+@keyframes stageBabyWiggle {
+  0%, 100% { transform: translateY(0) scale(1, 1) rotate(0deg); }
+  25% { transform: translateY(-2px) scale(1.03, 0.97) rotate(-2deg); }
+  50% { transform: translateY(-5px) scale(0.98, 1.03) rotate(0deg); }
+  75% { transform: translateY(-2px) scale(1.02, 0.98) rotate(2deg); }
+}
+
+@keyframes stageGlowBob {
+  0%, 100% { transform: translateY(0) scale(1); filter: drop-shadow(0 8px 14px rgba(45, 48, 71, 0.16)); }
+  50% { transform: translateY(-7px) scale(1.03); filter: drop-shadow(0 12px 18px rgba(255, 193, 7, 0.35)); }
+}
+
+@keyframes stageScholarNod {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  25% { transform: rotate(-2.5deg) translateY(-1px); }
+  50% { transform: rotate(0deg) translateY(2px) scale(1.02, 0.98); }
+  75% { transform: rotate(2deg) translateY(-1px); }
+}
+
+@keyframes stageChampionSway {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  30% { transform: translateY(-5px) rotate(2.5deg); }
+  70% { transform: translateY(-3px) rotate(-2.5deg); }
+}
+
+@keyframes stageButterflyHover {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(5px, -8px) rotate(3deg); }
+  50% { transform: translate(0, -12px) rotate(0deg); }
+  75% { transform: translate(-5px, -7px) rotate(-3deg); }
+}
+
+@keyframes stageDragonMajestic {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+    filter: drop-shadow(0 10px 14px rgba(45, 48, 71, 0.18));
+  }
+  50% {
+    transform: translateY(-9px) scale(1.02);
+    filter: drop-shadow(0 16px 22px rgba(34, 197, 94, 0.28));
+  }
 }
 .pet-display.bounce-pet {
   animation: petBounce 0.5s ease;
@@ -3900,7 +4176,7 @@ body.native-app .app-screen {
 }
 
 .pet-status-bar {
-  background: rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.82);
   backdrop-filter: blur(8px);
   border-radius: 20px;
   padding: 12px 20px;
@@ -3908,9 +4184,9 @@ body.native-app .app-screen {
   flex-direction: column;
   align-items: center;
   width: min(100%, 340px);
-  box-shadow: 0 8px 24px rgba(0,0,0,0.04);
-  border: 1px solid rgba(255,255,255,0.9);
-  margin-bottom: 24px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  margin-bottom: 20px;
 }
 
 .pet-name-plate {
@@ -6215,7 +6491,7 @@ button.card-set-chip:hover {
 
 .dashboard-tabs button:not(.active) {
   background: white !important;
-  color: var(--text-dark) !important;
+  color: var(--dark) !important;
   box-shadow: none;
 }
 
@@ -6502,22 +6778,40 @@ button.card-set-chip:hover {
 
 /* 進化路線步驟樣式 */
 .evo-step {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
   border-radius: 50%;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: var(--text-md);
   background: white;
   border: 2px solid #E2E8F0;
+  cursor: pointer;
   transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.evo-arrow {
+  font-size: 11px;
+  line-height: 1;
+  opacity: 0.6;
+  flex-shrink: 0;
+}
+
+.evo-step img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .evo-step.locked {
   filter: grayscale(1) opacity(0.35);
   background: #F1F5F9;
   border-color: #E2E8F0;
+  cursor: default;
 }
 
 .evo-step.active {
@@ -6740,29 +7034,6 @@ button.card-set-chip:hover {
   left: 50%;
   transform: translateX(-50%);
   z-index: 7;
-}
-
-.zone-header::before,
-.zone-header::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  width: 18px;
-  height: 18px;
-  border-radius: 7px 7px 2px 7px;
-  background: #FFE66D;
-  box-shadow: inset 0 -3px 0 rgba(176, 124, 15, 0.18);
-  pointer-events: none;
-}
-
-.zone-header::before {
-  left: 20px;
-  transform: translateY(-50%) rotate(-20deg);
-}
-
-.zone-header::after {
-  right: 20px;
-  transform: translateY(-50%) rotate(20deg);
 }
 
 .path-container {
@@ -7273,6 +7544,39 @@ button.card-set-chip:hover {
   transform: translateY(4px) rotate(-5deg) scale(0.98) !important;
 }
 
+.scenery-pos-0 img {
+  transform-origin: bottom center;
+  animation: sceneryPeek 5.4s ease-in-out -0.8s infinite;
+}
+
+.scenery-pos-1 img {
+  transform-origin: bottom center;
+  animation: sceneryHop 4.2s ease-in-out -2.1s infinite;
+}
+
+.scenery-pos-2 img {
+  transform-origin: bottom center;
+  animation: sceneryBreathe 6.1s ease-in-out -3.4s infinite;
+}
+
+@keyframes sceneryPeek {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  30% { transform: translateX(4px) rotate(3deg); }
+  65% { transform: translateX(-3px) rotate(-2.5deg); }
+}
+
+@keyframes sceneryHop {
+  0%, 55%, 100% { transform: translateY(0) scale(1, 1); }
+  65% { transform: translateY(1px) scale(1.04, 0.95); }
+  75% { transform: translateY(-7px) scale(0.97, 1.04); }
+  85% { transform: translateY(0) scale(1.03, 0.97); }
+}
+
+@keyframes sceneryBreathe {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  50% { transform: translateY(-3px) scale(1.03, 0.98); }
+}
+
 .node-image-wrap {
   width: 100%;
   height: 60px;
@@ -7681,6 +7985,262 @@ button.card-set-chip:hover {
     font-size: calc(var(--text-xs) - 1px);
   }
 }
+
+/* ==========================================
+   Per-zone illustrated maps (zone index = theme-zone-N)
+   ========================================== */
+.zone-container.theme-zone-1 { background-image: url("../assets/maps/zone-desert-map.webp"); }
+.zone-container.theme-zone-2 { background-image: url("../assets/maps/zone-starlight-map.webp"); }
+.zone-container.theme-zone-3 { background-image: url("../assets/maps/zone-canyon-map.webp"); }
+.zone-container.theme-zone-4 { background-image: url("../assets/maps/zone-mythic-map.webp"); }
+.zone-container.theme-zone-5 { background-image: url("../assets/maps/zone-botanical-map.webp"); }
+.zone-container.theme-zone-6 { background-image: url("../assets/maps/zone-vitality-map.webp"); }
+.zone-container.theme-zone-7 { background-image: url("../assets/maps/zone-directional-ruins-map.webp"); }
+.zone-container.theme-zone-8 { background-image: url("../assets/maps/zone-clockwork-map.webp"); }
+.zone-container.theme-zone-9 { background-image: url("../assets/maps/zone-citadel-map.webp"); }
+
+.zone-container.theme-zone-1::before,
+.zone-container.theme-zone-2::before,
+.zone-container.theme-zone-3::before,
+.zone-container.theme-zone-4::before,
+.zone-container.theme-zone-5::before,
+.zone-container.theme-zone-6::before,
+.zone-container.theme-zone-7::before,
+.zone-container.theme-zone-8::before,
+.zone-container.theme-zone-9::before {
+  opacity: 0;
+}
+
+.theme-zone-0 { --zone-top-trim: 0.09; }
+.theme-zone-1 { --zone-top-trim: 0.07; }
+.theme-zone-2 { --zone-top-trim: 0.21; }
+.theme-zone-3 { --zone-top-trim: 0.07; }
+.theme-zone-4 { --zone-top-trim: 0.10; }
+.theme-zone-5 { --zone-top-trim: 0.07; }
+.theme-zone-6 { --zone-top-trim: 0.07; }
+.theme-zone-7 { --zone-top-trim: 0.02; }
+.theme-zone-8 { --zone-top-trim: 0.07; }
+.theme-zone-9 { --zone-top-trim: 0.10; }
+
+.zone-container {
+  min-height: 0;
+  padding: 58px 0 0;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+  background-size: 100% calc(100% / (1 - var(--zone-top-trim, 0)));
+  background-origin: content-box;
+  background-clip: content-box;
+}
+
+.zone-container .zone-header {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 20px);
+  min-height: 42px;
+  padding: 7px 16px;
+  margin: 0;
+  font-size: clamp(15px, 4vw, 19px);
+}
+
+.zone-container .path-container {
+  position: relative;
+  display: block;
+  aspect-ratio: 9 / 26;
+  margin-top: calc(var(--zone-top-trim, 0) * -2600% / 9);
+  min-height: 0;
+  padding: 0;
+  gap: 0;
+  container-type: inline-size;
+}
+
+.zone-container .path-node {
+  position: absolute;
+  translate: -50% -50%;
+  box-sizing: border-box;
+  width: min(21.5cqw, 94px);
+  height: min(19cqw, 84px);
+  padding: 2px;
+  border-radius: min(3cqw, 13px);
+  animation: none;
+  transform: none;
+  box-shadow: 0 2px 0 rgba(45, 48, 71, 0.25);
+}
+
+.zone-container .path-node:active {
+  transform: scale(0.97) !important;
+}
+
+.zone-container .path-node.play::before,
+.zone-container .path-node.current-node::before {
+  inset: -1px;
+  border-radius: inherit;
+  animation: none;
+}
+
+.zone-container .path-node.completed::after {
+  display: none;
+}
+
+.zone-container .path-node .node-image-wrap {
+  height: 100%;
+  border-radius: inherit;
+}
+
+.zone-container .path-node.locked .node-image {
+  filter: saturate(0.65) opacity(0.82);
+}
+
+.zone-container .path-node .node-level-chip {
+  top: 1px;
+  left: 1px;
+  min-width: min(4.6cqw, 21px);
+  height: min(4.6cqw, 21px);
+  padding: 0 2px;
+  border-width: 1px;
+  font-size: clamp(8px, 2.6cqw, 12px);
+}
+
+.zone-container .node-mode-chip {
+  left: 2px;
+  right: 2px;
+  bottom: 2px;
+  height: min(3.4cqw, 15px);
+  font-size: clamp(7px, 2.15cqw, 10px);
+  white-space: nowrap;
+}
+
+.zone-container .node-stars {
+  top: 1px;
+  right: 1px;
+  bottom: auto;
+  left: auto;
+  min-width: 0;
+  padding: 1px;
+  transform: none;
+  font-size: clamp(6px, 1.65cqw, 8px);
+  box-shadow: none;
+}
+
+.zone-container .map-event-badge {
+  top: 1px;
+  right: 1px;
+  font-size: min(4.5cqw, 20px);
+  animation: none;
+}
+
+.adventure-map-finale {
+  display: grid;
+  justify-items: center;
+  padding: 16px 0 28px;
+}
+
+.zone-container .svg-road-overlay {
+  display: none;
+}
+
+/* Auto-generated by scripts/zone_node_layout.py: nodes follow each map's painted path */
+.zone-container.theme-zone-0 .path-pos-0 { left: 34%; top: 14%; }
+.zone-container.theme-zone-0 .path-pos-1 { left: 27%; top: 23%; }
+.zone-container.theme-zone-0 .path-pos-2 { left: 58%; top: 31%; }
+.zone-container.theme-zone-0 .path-pos-3 { left: 43%; top: 39%; }
+.zone-container.theme-zone-0 .path-pos-4 { left: 66%; top: 46%; }
+.zone-container.theme-zone-0 .path-pos-5 { left: 73%; top: 53%; }
+.zone-container.theme-zone-0 .path-pos-6 { left: 48%; top: 62%; }
+.zone-container.theme-zone-0 .path-pos-7 { left: 56%; top: 71%; }
+.zone-container.theme-zone-0 .path-pos-8 { left: 46%; top: 81%; }
+.zone-container.theme-zone-0 .path-pos-9 { left: 44%; top: 91%; }
+.zone-container.theme-zone-1 .path-pos-0 { left: 20%; top: 12%; }
+.zone-container.theme-zone-1 .path-pos-1 { left: 22%; top: 22%; }
+.zone-container.theme-zone-1 .path-pos-2 { left: 61%; top: 31%; }
+.zone-container.theme-zone-1 .path-pos-3 { left: 76%; top: 40%; }
+.zone-container.theme-zone-1 .path-pos-4 { left: 37%; top: 49%; }
+.zone-container.theme-zone-1 .path-pos-5 { left: 29%; top: 58%; }
+.zone-container.theme-zone-1 .path-pos-6 { left: 58%; top: 67%; }
+.zone-container.theme-zone-1 .path-pos-7 { left: 70%; top: 75%; }
+.zone-container.theme-zone-1 .path-pos-8 { left: 57%; top: 84%; }
+.zone-container.theme-zone-1 .path-pos-9 { left: 42%; top: 92%; }
+.zone-container.theme-zone-2 .path-pos-0 { left: 23%; top: 26%; }
+.zone-container.theme-zone-2 .path-pos-1 { left: 48%; top: 32%; }
+.zone-container.theme-zone-2 .path-pos-2 { left: 78%; top: 38%; }
+.zone-container.theme-zone-2 .path-pos-3 { left: 49%; top: 47%; }
+.zone-container.theme-zone-2 .path-pos-4 { left: 22%; top: 55%; }
+.zone-container.theme-zone-2 .path-pos-5 { left: 47%; top: 65%; }
+.zone-container.theme-zone-2 .path-pos-6 { left: 77%; top: 73%; }
+.zone-container.theme-zone-2 .path-pos-7 { left: 65%; top: 80%; }
+.zone-container.theme-zone-2 .path-pos-8 { left: 43%; top: 87%; }
+.zone-container.theme-zone-2 .path-pos-9 { left: 40%; top: 94%; }
+.zone-container.theme-zone-3 .path-pos-0 { left: 23%; top: 12%; }
+.zone-container.theme-zone-3 .path-pos-1 { left: 28%; top: 21%; }
+.zone-container.theme-zone-3 .path-pos-2 { left: 62%; top: 29%; }
+.zone-container.theme-zone-3 .path-pos-3 { left: 76%; top: 38%; }
+.zone-container.theme-zone-3 .path-pos-4 { left: 52%; top: 46%; }
+.zone-container.theme-zone-3 .path-pos-5 { left: 23%; top: 54%; }
+.zone-container.theme-zone-3 .path-pos-6 { left: 34%; top: 63%; }
+.zone-container.theme-zone-3 .path-pos-7 { left: 71%; top: 72%; }
+.zone-container.theme-zone-3 .path-pos-8 { left: 68%; top: 81%; }
+.zone-container.theme-zone-3 .path-pos-9 { left: 40%; top: 91%; }
+.zone-container.theme-zone-4 .path-pos-0 { left: 22%; top: 15%; }
+.zone-container.theme-zone-4 .path-pos-1 { left: 44%; top: 24%; }
+.zone-container.theme-zone-4 .path-pos-2 { left: 71%; top: 32%; }
+.zone-container.theme-zone-4 .path-pos-3 { left: 61%; top: 41%; }
+.zone-container.theme-zone-4 .path-pos-4 { left: 34%; top: 49%; }
+.zone-container.theme-zone-4 .path-pos-5 { left: 29%; top: 57%; }
+.zone-container.theme-zone-4 .path-pos-6 { left: 54%; top: 65%; }
+.zone-container.theme-zone-4 .path-pos-7 { left: 74%; top: 73%; }
+.zone-container.theme-zone-4 .path-pos-8 { left: 62%; top: 82%; }
+.zone-container.theme-zone-4 .path-pos-9 { left: 39%; top: 89%; }
+.zone-container.theme-zone-5 .path-pos-0 { left: 23%; top: 12%; }
+.zone-container.theme-zone-5 .path-pos-1 { left: 27%; top: 24%; }
+.zone-container.theme-zone-5 .path-pos-2 { left: 64%; top: 31%; }
+.zone-container.theme-zone-5 .path-pos-3 { left: 75%; top: 39%; }
+.zone-container.theme-zone-5 .path-pos-4 { left: 47%; top: 47%; }
+.zone-container.theme-zone-5 .path-pos-5 { left: 21%; top: 55%; }
+.zone-container.theme-zone-5 .path-pos-6 { left: 34%; top: 64%; }
+.zone-container.theme-zone-5 .path-pos-7 { left: 69%; top: 72%; }
+.zone-container.theme-zone-5 .path-pos-8 { left: 75%; top: 81%; }
+.zone-container.theme-zone-5 .path-pos-9 { left: 51%; top: 92%; }
+.zone-container.theme-zone-6 .path-pos-0 { left: 24%; top: 12%; }
+.zone-container.theme-zone-6 .path-pos-1 { left: 21%; top: 22%; }
+.zone-container.theme-zone-6 .path-pos-2 { left: 57%; top: 29%; }
+.zone-container.theme-zone-6 .path-pos-3 { left: 79%; top: 37%; }
+.zone-container.theme-zone-6 .path-pos-4 { left: 50%; top: 46%; }
+.zone-container.theme-zone-6 .path-pos-5 { left: 21%; top: 54%; }
+.zone-container.theme-zone-6 .path-pos-6 { left: 34%; top: 64%; }
+.zone-container.theme-zone-6 .path-pos-7 { left: 75%; top: 71%; }
+.zone-container.theme-zone-6 .path-pos-8 { left: 69%; top: 81%; }
+.zone-container.theme-zone-6 .path-pos-9 { left: 44%; top: 91%; }
+.zone-container.theme-zone-7 .path-pos-0 { left: 38%; top: 7%; }
+.zone-container.theme-zone-7 .path-pos-1 { left: 71%; top: 17%; }
+.zone-container.theme-zone-7 .path-pos-2 { left: 28%; top: 27%; }
+.zone-container.theme-zone-7 .path-pos-3 { left: 61%; top: 37%; }
+.zone-container.theme-zone-7 .path-pos-4 { left: 52%; top: 47%; }
+.zone-container.theme-zone-7 .path-pos-5 { left: 31%; top: 57%; }
+.zone-container.theme-zone-7 .path-pos-6 { left: 69%; top: 67%; }
+.zone-container.theme-zone-7 .path-pos-7 { left: 25%; top: 77%; }
+.zone-container.theme-zone-7 .path-pos-8 { left: 50%; top: 87%; }
+.zone-container.theme-zone-7 .path-pos-9 { left: 63%; top: 95%; }
+.zone-container.theme-zone-8 .path-pos-0 { left: 24%; top: 12%; }
+.zone-container.theme-zone-8 .path-pos-1 { left: 37%; top: 21%; }
+.zone-container.theme-zone-8 .path-pos-2 { left: 63%; top: 29%; }
+.zone-container.theme-zone-8 .path-pos-3 { left: 75%; top: 38%; }
+.zone-container.theme-zone-8 .path-pos-4 { left: 48%; top: 47%; }
+.zone-container.theme-zone-8 .path-pos-5 { left: 23%; top: 55%; }
+.zone-container.theme-zone-8 .path-pos-6 { left: 49%; top: 65%; }
+.zone-container.theme-zone-8 .path-pos-7 { left: 74%; top: 73%; }
+.zone-container.theme-zone-8 .path-pos-8 { left: 62%; top: 82%; }
+.zone-container.theme-zone-8 .path-pos-9 { left: 44%; top: 92%; }
+.zone-container.theme-zone-9 .path-pos-0 { left: 20%; top: 15%; }
+.zone-container.theme-zone-9 .path-pos-1 { left: 47%; top: 24%; }
+.zone-container.theme-zone-9 .path-pos-2 { left: 70%; top: 32%; }
+.zone-container.theme-zone-9 .path-pos-3 { left: 68%; top: 41%; }
+.zone-container.theme-zone-9 .path-pos-4 { left: 37%; top: 50%; }
+.zone-container.theme-zone-9 .path-pos-5 { left: 30%; top: 58%; }
+.zone-container.theme-zone-9 .path-pos-6 { left: 53%; top: 68%; }
+.zone-container.theme-zone-9 .path-pos-7 { left: 73%; top: 77%; }
+.zone-container.theme-zone-9 .path-pos-8 { left: 58%; top: 86%; }
+.zone-container.theme-zone-9 .path-pos-9 { left: 34%; top: 94%; }
 
 
 /* Shared touch-target normalization for compact interactive controls. */

@@ -6,6 +6,7 @@ import { gameState, saveGameData, ACHIEVEMENTS_LIST, getRankTitle, getNextLevelX
 import { sounds } from './audio.js';
 import { CARD_SETS, getIdiomRarity, renderMascotScreen, stopMascotDialogueTimer, renderSubScreenCards } from './mascot.js';
 import { checkAutoCheckIn } from './checkin.js';
+import { loadSpineMascotStage } from './spine-mascot.js';
 
 const RARITY_ORDER = { SSR: 4, SR: 3, R: 2, N: 1 };
 
@@ -174,8 +175,9 @@ export function updateProfileBar() {
   
   const userAvatarImg = document.getElementById("user-avatar-img");
   if (userAvatarImg) {
-    userAvatarImg.src = evo.img;
+    userAvatarImg.src = evo.avatar;
   }
+  loadSpineMascotStage(evo.stage);
 
   updateCurrencyDisplays();
 
@@ -186,13 +188,13 @@ export function updateProfileBar() {
 
 // 取得小屋進化形態資料的輔助函數
 function getMascotEvolution(level) {
-  if (level >= 16) return { emoji: "🐉", name: "九天化神龍 🐉", img: "assets/mascots/mascot_stage7.webp" };
-  if (level >= 13) return { emoji: "🦋👑", name: "金冠蝴蝶王 🦋👑", img: "assets/mascots/mascot_stage6.webp" };
-  if (level >= 11) return { emoji: "🦋", name: "七彩羽化蝶 🦋", img: "assets/mascots/mascot_stage5.webp" };
-  if (level >= 8) return { emoji: "🐛🎓", name: "狀元學者蟲 🎓", img: "assets/mascots/mascot_stage4.webp" };
-  if (level >= 5) return { emoji: "🐛👓", name: "秀才眼鏡蟲 👓", img: "assets/mascots/mascot_stage3.webp" };
-  if (level >= 3) return { emoji: "🐛✨", name: "發光小書蟲 ✨", img: "assets/mascots/mascot_stage2.webp" };
-  return { emoji: "🐛", name: "寶寶小書蟲 🐛", img: "assets/mascots/mascot_stage1.webp" };
+  if (level >= 16) return { stage: 7, emoji: "🐉", name: "九天化神龍 🐉", img: "assets/mascots/mascot_stage7.webp", avatar: "assets/mascots/avatar_stage7.webp" };
+  if (level >= 13) return { stage: 6, emoji: "🦋👑", name: "金冠蝴蝶王 🦋👑", img: "assets/mascots/mascot_stage6.webp", avatar: "assets/mascots/avatar_stage6.webp" };
+  if (level >= 11) return { stage: 5, emoji: "🦋", name: "七彩羽化蝶 🦋", img: "assets/mascots/mascot_stage5.webp", avatar: "assets/mascots/avatar_stage5.webp" };
+  if (level >= 8) return { stage: 4, emoji: "🐛🎓", name: "狀元學者蟲 🎓", img: "assets/mascots/mascot_stage4.webp", avatar: "assets/mascots/avatar_stage4.webp" };
+  if (level >= 5) return { stage: 3, emoji: "🐛👓", name: "秀才眼鏡蟲 👓", img: "assets/mascots/mascot_stage3.webp", avatar: "assets/mascots/avatar_stage3.webp" };
+  if (level >= 3) return { stage: 2, emoji: "🐛✨", name: "發光小書蟲 ✨", img: "assets/mascots/mascot_stage2.webp", avatar: "assets/mascots/avatar_stage2.webp" };
+  return { stage: 1, emoji: "🐛", name: "寶寶小書蟲 🐛", img: "assets/mascots/mascot_stage1.webp", avatar: "assets/mascots/avatar_stage1.webp" };
 }
 
 export function checkAchievements(roundSuccess = false, accuracy = 0, silent = false) {
@@ -386,17 +388,8 @@ export function renderLibrary() {
       });
     const primarySet = cardSetViews[0];
     const setInfoHTML = primarySet
-      ? `
-        <div class="library-card-set-info">
-          <div class="library-card-set-row">
-            <span>${primarySet.name}${cardSetViews.length > 1 ? ` +${cardSetViews.length - 1}` : ""}</span>
-            <strong>${primarySet.progressPct}%</strong>
-          </div>
-          <span class="library-card-set-bar"><i style="width:${primarySet.progressPct}%"></i></span>
-          <div class="library-card-set-count">${primarySet.ownedCount} / ${primarySet.totalCount} 張</div>
-        </div>
-      `
-      : `<div class="library-card-set-info empty">未加入套卡</div>`;
+      ? `<div class="library-card-set-chip">${primarySet.name}${cardSetViews.length > 1 ? ` +${cardSetViews.length - 1}` : ""}</div>`
+      : `<div class="library-card-set-chip empty">基礎成語</div>`;
     
     const storyBadgeHTML = hasDisplayStory
       ? `<span class="library-story-badge" title="\u6709\u6210\u8a9e\u5178\u6545" aria-label="\u6709\u6210\u8a9e\u5178\u6545">\u5178\u6545</span>`
