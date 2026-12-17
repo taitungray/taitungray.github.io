@@ -8018,18 +8018,18 @@ button.card-set-chip:hover {
 .theme-zone-4 { --zone-top-trim: 0.10; }
 .theme-zone-5 { --zone-top-trim: 0.07; }
 .theme-zone-6 { --zone-top-trim: 0.07; }
-.theme-zone-7 { --zone-top-trim: 0.02; }
+.theme-zone-7 { --zone-top-trim: 0.07; }
 .theme-zone-8 { --zone-top-trim: 0.07; }
 .theme-zone-9 { --zone-top-trim: 0.10; }
 
 .zone-container {
   min-height: 0;
-  padding: 58px 0 0;
+  padding: 52px 0 0;
   background-position: center bottom;
   background-repeat: no-repeat;
   background-size: 100% calc(100% / (1 - var(--zone-top-trim, 0)));
   background-origin: content-box;
-  background-clip: content-box;
+  background-clip: border-box;
 }
 
 .zone-container .zone-header {
@@ -8211,8 +8211,8 @@ button.card-set-chip:hover {
 .zone-container.theme-zone-6 .path-pos-7 { left: 75%; top: 71%; }
 .zone-container.theme-zone-6 .path-pos-8 { left: 69%; top: 81%; }
 .zone-container.theme-zone-6 .path-pos-9 { left: 44%; top: 91%; }
-.zone-container.theme-zone-7 .path-pos-0 { left: 38%; top: 7%; }
-.zone-container.theme-zone-7 .path-pos-1 { left: 71%; top: 17%; }
+.zone-container.theme-zone-7 .path-pos-0 { left: 54%; top: 12%; }
+.zone-container.theme-zone-7 .path-pos-1 { left: 69%; top: 19%; }
 .zone-container.theme-zone-7 .path-pos-2 { left: 28%; top: 27%; }
 .zone-container.theme-zone-7 .path-pos-3 { left: 61%; top: 37%; }
 .zone-container.theme-zone-7 .path-pos-4 { left: 52%; top: 47%; }
