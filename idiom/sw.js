@@ -3,7 +3,7 @@
  * 提供離線遊玩與資源快取
  */
 
-const CACHE_NAME = "idiom-adventure-cache-v81-1797505574";
+const CACHE_NAME = "idiom-adventure-cache-v82-1797505907";
 const ASSETS_TO_CACHE = [
   "index.html",
   "styles.css",
@@ -61,7 +61,7 @@ self.addEventListener("activate", (e) => {
 
 // 攔截網路請求：有網路時優先拿新版，離線時才回快取。
 self.addEventListener("fetch", (e) => {
-  if (e.request.method !== "GET") {
+  if (e.request.method !== "GET" || e.request.headers.has("range")) {
     e.respondWith(fetch(e.request));
     return;
   }
@@ -72,11 +72,11 @@ self.addEventListener("fetch", (e) => {
   e.respondWith(
     fetch(e.request)
       .then((response) => {
-        if (isSameOrigin && response && response.ok) {
+        if (isSameOrigin && response.ok && response.status !== 206) {
           const responseClone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(e.request, responseClone);
-          });
+          caches.open(CACHE_NAME)
+            .then((cache) => cache.put(e.request, responseClone))
+            .catch((error) => console.warn("[Service Worker] 無法快取資源", error));
         }
         return response;
       })

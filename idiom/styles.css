@@ -7296,7 +7296,7 @@ button.card-set-chip:hover {
   --zone-shadow: rgba(38, 125, 91, 0.18);
   background:
     linear-gradient(180deg, rgba(230, 255, 249, 0.20), rgba(246, 255, 238, 0.18)),
-    url("../assets/maps/zone-forest-map.webp") center top / cover no-repeat;
+    url("assets/maps/zone-forest-map.webp") center top / cover no-repeat;
 }
 
 .theme-zone-1 {
@@ -7443,7 +7443,7 @@ button.card-set-chip:hover {
     linear-gradient(180deg, rgba(255, 255, 255, 0.12), color-mix(in srgb, var(--zone-land) 20%, transparent)),
     radial-gradient(circle at 16% 16%, color-mix(in srgb, var(--zone-sky) 58%, transparent) 0 22%, transparent 42%),
     radial-gradient(circle at 84% 76%, color-mix(in srgb, var(--zone-land-deep) 34%, transparent) 0 20%, transparent 46%),
-    url("../assets/maps/zone-forest-map.webp") center top / cover no-repeat;
+    url("assets/maps/zone-forest-map.webp") center top / cover no-repeat;
   background-blend-mode: soft-light, screen, multiply, normal;
 }
 
@@ -7989,15 +7989,15 @@ button.card-set-chip:hover {
 /* ==========================================
    Per-zone illustrated maps (zone index = theme-zone-N)
    ========================================== */
-.zone-container.theme-zone-1 { background-image: url("../assets/maps/zone-desert-map.webp"); }
-.zone-container.theme-zone-2 { background-image: url("../assets/maps/zone-starlight-map.webp"); }
-.zone-container.theme-zone-3 { background-image: url("../assets/maps/zone-canyon-map.webp"); }
-.zone-container.theme-zone-4 { background-image: url("../assets/maps/zone-mythic-map.webp"); }
-.zone-container.theme-zone-5 { background-image: url("../assets/maps/zone-botanical-map.webp"); }
-.zone-container.theme-zone-6 { background-image: url("../assets/maps/zone-vitality-map.webp"); }
-.zone-container.theme-zone-7 { background-image: url("../assets/maps/zone-directional-ruins-map.webp"); }
-.zone-container.theme-zone-8 { background-image: url("../assets/maps/zone-clockwork-map.webp"); }
-.zone-container.theme-zone-9 { background-image: url("../assets/maps/zone-citadel-map.webp"); }
+.zone-container.theme-zone-1 { background-image: url("assets/maps/zone-desert-map.webp"); }
+.zone-container.theme-zone-2 { background-image: url("assets/maps/zone-starlight-map.webp"); }
+.zone-container.theme-zone-3 { background-image: url("assets/maps/zone-canyon-map.webp"); }
+.zone-container.theme-zone-4 { background-image: url("assets/maps/zone-mythic-map.webp"); }
+.zone-container.theme-zone-5 { background-image: url("assets/maps/zone-botanical-map.webp"); }
+.zone-container.theme-zone-6 { background-image: url("assets/maps/zone-vitality-map.webp"); }
+.zone-container.theme-zone-7 { background-image: url("assets/maps/zone-directional-ruins-map.webp"); }
+.zone-container.theme-zone-8 { background-image: url("assets/maps/zone-clockwork-map.webp"); }
+.zone-container.theme-zone-9 { background-image: url("assets/maps/zone-citadel-map.webp"); }
 
 .zone-container.theme-zone-1::before,
 .zone-container.theme-zone-2::before,
