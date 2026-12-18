@@ -5,6 +5,6 @@ pma: false
 body
   bounds: 0, 0, 512, 512
 eyelid_l
-  bounds: 16, 520, 30, 30
+  bounds: 16, 516, 40, 42
 eyelid_r
-  bounds: 96, 520, 30, 30
+  bounds: 112, 516, 42, 44
