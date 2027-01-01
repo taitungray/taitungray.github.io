@@ -3,7 +3,7 @@
  * 提供離線遊玩與資源快取
  */
 
-const CACHE_NAME = "idiom-adventure-cache-v83-1798762245";
+const CACHE_NAME = "idiom-adventure-cache-v83-1798763683";
 const ASSETS_TO_CACHE = [
   "index.html",
   "styles.css",

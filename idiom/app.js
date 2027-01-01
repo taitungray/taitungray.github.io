@@ -256,8 +256,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   const cloudAccountLabel = document.getElementById("cloud-account-label");
   const cloudSignOutBtn = document.getElementById("cloud-signout-btn");
   let cloudSignInBusy = false;
+  let cloudAutoRestoreBusy = false;
   const updateCloudSaveButton = () => {
     const cloudState = getGameCloudSaveState();
+    document.body.classList.toggle("cloud-pet-loading", cloudSignInBusy || cloudAutoRestoreBusy);
     if (cloudAccountStatus) {
       cloudAccountStatus.hidden = !cloudState.signedIn;
     }
@@ -277,7 +279,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   };
   updateCloudSaveButton();
   // 當 Firebase auth 狀態恢復時（重新啟動 App 仍有登入），自動隱藏按鈕
-  let cloudAutoRestoreBusy = false;
   let cloudAutoRestoredUserId = "";
   const refreshAfterCloudRestore = async () => {
     updateProfileBar();
@@ -297,6 +298,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     try {
       cloudAutoRestoreBusy = true;
+      updateCloudSaveButton();
       if (!options.silent) {
         showToast("正在載入雲端存檔...");
       }

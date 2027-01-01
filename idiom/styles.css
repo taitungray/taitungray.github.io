@@ -3961,6 +3961,10 @@ body.native-app .app-screen {
   overflow: visible;
 }
 
+.cloud-pet-loading :is(.avatar-ring, #pet-display-container, #pet-display-name, #evolution-selection) {
+  visibility: hidden;
+}
+
 .pet-spine-canvas {
   width: 196px;
   height: 196px;

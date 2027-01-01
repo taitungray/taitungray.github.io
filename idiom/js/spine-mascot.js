@@ -76,11 +76,15 @@ function startRenderLoop() {
   const tick = () => {
     rafId = requestAnimationFrame(tick);
     if (!sceneRenderer || !glContext || !activeSkeleton || !activeAnimState) return;
+    if (currentStage !== requestedStage) {
+      timeKeeper.update();
+      return;
+    }
 
     const canvas = sceneRenderer.canvas;
     const avatarCanvas = document.getElementById("user-avatar-spine-canvas");
-    const mascotVisible = Boolean(canvas && canvas.offsetParent !== null);
-    const avatarVisible = Boolean(avatarCanvas && !avatarCanvas.hidden && avatarCanvas.offsetParent !== null);
+    const mascotVisible = document.getElementById("pet-display-container")?.offsetParent != null;
+    const avatarVisible = avatarCanvas?.closest(".avatar-ring")?.offsetParent != null;
 
     // Skip GPU work when neither mascot screen nor dashboard avatar is visible
     if (!mascotVisible && !avatarVisible) {
@@ -139,6 +143,8 @@ function startRenderLoop() {
         ctx2d.drawImage(canvas, 0, 0, avatarCanvas.width, avatarCanvas.height);
       }
     }
+
+    if (canvas.hidden) setSpineDomVisibility(true);
   };
 
   rafId = requestAnimationFrame(tick);
@@ -200,10 +206,11 @@ export async function loadSpineMascotStage(stageIdx = 1) {
   }
 
   if (currentStage === safeStage && activeSkeleton) {
-    setSpineDomVisibility(true);
     startRenderLoop();
     return true;
   }
+
+  setSpineDomVisibility(false);
 
   if (stageCache.has(safeStage)) {
     const cached = stageCache.get(safeStage);
@@ -212,7 +219,6 @@ export async function loadSpineMascotStage(stageIdx = 1) {
     activeSkeleton.setToSetupPose();
     activeAnimState.setAnimation(0, "idle", true);
     currentStage = safeStage;
-    setSpineDomVisibility(true);
     startRenderLoop();
     return true;
   }
@@ -237,7 +243,6 @@ export async function loadSpineMascotStage(stageIdx = 1) {
     activeAnimState = built.animState;
     currentStage = safeStage;
 
-    setSpineDomVisibility(true);
     startRenderLoop();
     return true;
   } catch (err) {
@@ -248,7 +253,7 @@ export async function loadSpineMascotStage(stageIdx = 1) {
 }
 
 export function playSpineMascotReaction(animName = "touch") {
-  if (!activeAnimState || !activeSkeleton) return false;
+  if (!activeAnimState || !activeSkeleton || currentStage !== requestedStage) return false;
   const anim = activeSkeleton.data.findAnimation(animName);
   if (!anim) return false;
 

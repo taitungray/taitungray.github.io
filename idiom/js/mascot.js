@@ -1140,7 +1140,6 @@ export function renderSubScreenHome() {
   const pct = Math.min(100, (gameState.intimacyXP / nextXP) * 100);
   const intimacyTitle = getMascotIntimacyTitle(gameState.intimacyLevel);
   
-  document.getElementById("pet-display-name").innerText = evo.name;
   document.getElementById("pet-intimacy-badge").innerText = `親密等級 Lv.${gameState.intimacyLevel}`;
   document.getElementById("pet-intimacy-text").innerText = `${gameState.intimacyXP} / ${nextXP}`;
   document.getElementById("pet-intimacy-title").innerText = intimacyTitle;
@@ -1164,6 +1163,7 @@ function renderMascotEvolutionPreview(current, level) {
   const nextButton = document.getElementById("evolution-next");
   const resetButton = document.getElementById("evolution-reset");
   const selection = document.getElementById("evolution-selection");
+  const mascotName = document.getElementById("pet-display-name");
   const mascotImage = document.getElementById("pet-display-img");
   const pet = document.getElementById("pet-display-container");
   let selectedStage;
@@ -1179,6 +1179,7 @@ function renderMascotEvolutionPreview(current, level) {
       ? `預覽 · Lv.${stage.level} 解鎖`
       : isPreview ? "預覽 · 已解鎖" : `目前形態 · Lv.${level}`;
     selection.innerHTML = `<strong>${stage.name}</strong><span>${status}</span>`;
+    mascotName.textContent = stage.name;
     pet.dataset.mascotStage = String(stage.stage);
     pet.toggleAttribute("data-evolution-preview", isPreview);
     mascotImage.src = stage.img;
