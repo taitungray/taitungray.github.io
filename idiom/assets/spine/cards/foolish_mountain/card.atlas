@@ -1,0 +1,12 @@
+card.webp
+size: 1024, 512
+filter: Linear, Linear
+pma: false
+bg
+  bounds: 0, 0, 512, 512
+fg_yugong
+  bounds: 516, 0, 261, 327
+eyelid_l
+  bounds: 781, 0, 20, 16
+eyelid_r
+  bounds: 805, 0, 20, 16

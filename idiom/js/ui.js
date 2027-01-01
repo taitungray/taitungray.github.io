@@ -2,11 +2,12 @@
  * 成語大冒險 - UI 與視窗管理模組
  */
 
-import { gameState, saveGameData, ACHIEVEMENTS_LIST, getRankTitle, getNextLevelXP, getUnlockedCardCount, recordLearnedIdiom } from './state.js';
+import { gameState, saveGameData, LEVELS_DATA, ACHIEVEMENTS_LIST, getRankTitle, getNextLevelXP, getUnlockedCardCount, recordLearnedIdiom } from './state.js';
 import { sounds } from './audio.js';
 import { CARD_SETS, getIdiomRarity, renderMascotScreen, stopMascotDialogueTimer, renderSubScreenCards } from './mascot.js';
 import { checkAutoCheckIn } from './checkin.js';
 import { loadSpineMascotStage } from './spine-mascot.js';
+import { enhanceIdiomCardVisual, isLivingCardId } from './living-cards.js';
 
 const RARITY_ORDER = { SSR: 4, SR: 3, R: 2, N: 1 };
 
@@ -118,6 +119,11 @@ export function switchScreen(screenKey) {
   document.querySelectorAll(".nav-item").forEach(item => item.classList.remove("active"));
   if (screenKey === 'dashboard') {
     document.getElementById("nav-adventure").classList.add("active");
+    const pet = document.getElementById("pet-display-container");
+    if (pet?.hasAttribute("data-evolution-preview")) {
+      pet.removeAttribute("data-evolution-preview");
+      loadSpineMascotStage(getMascotEvolution(gameState.level).stage);
+    }
   }
   if (screenKey === 'library') {
     document.getElementById("nav-library").classList.add("active");
@@ -143,6 +149,14 @@ export function showToast(message) {
   setTimeout(() => {
     toast.classList.remove("show");
   }, 2200);
+}
+
+export function getCurrentAdventureTarget() {
+  if (LEVELS_DATA.every(level => gameState.levelStars[`level_${level.id}`] > 0)) return undefined;
+  return LEVELS_DATA.reduce((target, level) => {
+    if (level.id <= gameState.currentAdventureLevel && (!target || level.id > target.id)) return level;
+    return target;
+  }, undefined);
 }
 
 export function updateProfileBar() {
@@ -394,12 +408,15 @@ export function renderLibrary() {
     const storyBadgeHTML = hasDisplayStory
       ? `<span class="library-story-badge" title="\u6709\u6210\u8a9e\u5178\u6545" aria-label="\u6709\u6210\u8a9e\u5178\u6545">\u5178\u6545</span>`
       : "";
+    const livingBadgeHTML = isCollected && isLivingCardId(item.id)
+      ? `<span class="library-living-badge ${rarity === 'SR' ? 'sr' : ''}" title="動態卡">動態卡</span>`
+      : "";
 
     if (isCollected) {
       card.innerHTML = `
         <div class="library-card-topline">
           <span class="library-rarity-badge rarity-${rarity}">${rarity}</span>
-          <span class="library-card-state-row">${storyBadgeHTML}</span>
+          <span class="library-card-state-row">${livingBadgeHTML}${storyBadgeHTML}</span>
         </div>
         <div class="library-card-img-container">
           <button class="tts-play-btn library-tts-btn" title="朗讀成語與解釋"><svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22" style="pointer-events: none;"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg></button>
@@ -611,6 +628,10 @@ export function showDetailModal(idiomItemOrArray, isInteractiveQuiz = false) {
       imgContainer.appendChild(img);
       imgContainer.appendChild(ttsBtn); // 移到圖片右上方
       body.appendChild(imgContainer);
+      enhanceIdiomCardVisual(imgContainer, idiomItem, {
+        rarity: getIdiomRarity(idiomItem.id),
+        fitMode: "cover"
+      });
     }
     
     const defSec = document.createElement("div");

@@ -5,12 +5,10 @@
   <meta charset="UTF-8">
   <meta name="viewport"
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>成語大冒險免費線上玩｜國小看圖猜成語學習遊戲</title>
-<link rel="canonical" href="https://taitungray.github.io/idiom/">
-<meta property="og:type" content="website"><meta property="og:locale" content="zh_TW"><meta property="og:title" content="成語大冒險｜免費線上玩看圖猜成語"><meta property="og:description" content="國小成語學習遊戲網頁版，看圖猜成語、填空、計時挑戰，免安裝直接玩。"><meta property="og:image" content="https://taitungray.github.io/assets/app_icon.png"><meta property="og:url" content="https://taitungray.github.io/idiom/">
+  <title>成語大冒險 - 成語遊戲</title>
 
   <!-- SEO & PWA Meta -->
-  <meta name="description" content="專為國小學生設計的成語學習遊戲 App，透過看圖猜成語、成語填空與翻牌配對，讓小朋友在玩樂中輕鬆學習！ 免費下載與玩法介紹、神明圖鑑與成語查詢，台灣原創遊戲與神像模型彩繪作品。">
+  <meta name="description" content="專為國小學生設計的成語學習遊戲 App，透過看圖猜成語、成語填空與翻牌配對，讓小朋友在玩樂中輕鬆學習！">
   <meta name="theme-color" content="#FF8B94">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -27,8 +25,8 @@
     rel="stylesheet">
 
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="styles.css?v=1.0.43-2026-12-18-092447">
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-HM00NN9NT9"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-HM00NN9NT9');</script></head>
+  <link rel="stylesheet" href="styles.css?v=1.0.47-2027-01-01-081045">
+</head>
 
 <body>
 
@@ -101,7 +99,7 @@
       </div>
       <div class="splash-footer">
         <div class="version-info">
-          <span>版本 v1.0.43</span>
+          <span>版本 v1.0.47</span>
         </div>
         <p>© 2026 成語大冒險</p>
         <p style="margin-top: 5px;">
@@ -158,6 +156,12 @@
             alt=""> 挑戰大廳</button>
       </div>
 
+      <button type="button" class="btn btn-primary duel-entry" id="mode-duel" aria-haspopup="dialog">
+        <img src="assets/icons/mode_duel.webp" alt="" width="40" height="40">
+        <span class="duel-entry-copy"><strong>親子擂台</strong><small>同一支手機，輪流猜成語</small></span>
+        <span class="duel-entry-action">進入擂台 <span aria-hidden="true">›</span></span>
+      </button>
+
       <!-- Main Scrollable Dashboard Content -->
       <div class="dashboard-scrollable dashboard-panel-scroll">
 
@@ -172,8 +176,6 @@
         <div id="challenge-view" class="tab-panel">
           <h2 class="section-title" style="margin-top: 10px;">選擇學習模式</h2>
           <div class="mode-grid">
-
-
             <!-- Mode 1: Guess by Image -->
             <div class="mode-card mode-card-featured" id="mode-image">
               <div class="mode-icon"><img src="assets/icons/mode_image.png"
@@ -218,7 +220,7 @@
               <div class="mode-info">
                 <h3>計時挑戰賽</h3>
                 <p>在 60 秒內挑戰極限，答對加秒！</p>
-                <span class="badge badge-accent" style="background-color: #FF5A5F; color: white;">刺激挑戰</span>
+                <span class="badge badge-accent">刺激挑戰</span>
               </div>
             </div>
 
@@ -489,6 +491,19 @@
               </div>
             </div>
 
+            <section class="evolution-preview" aria-labelledby="evolution-title">
+              <div class="evolution-heading">
+                <h3 id="evolution-title">小書蟲進化</h3>
+                <p id="evolution-goal"></p>
+              </div>
+              <div class="evolution-controls">
+                <button type="button" id="evolution-prev" aria-label="上一個形態">‹</button>
+                <p id="evolution-selection" role="status"></p>
+                <button type="button" id="evolution-next" aria-label="下一個形態">›</button>
+              </div>
+              <button type="button" class="evolution-reset" id="evolution-reset" hidden>回到目前形態</button>
+            </section>
+
             <div class="pet-status-bar" style="margin-bottom: 12px; padding: 8px 20px;">
               <div class="pet-name-plate">
                 <span id="pet-display-name">寶寶小書蟲</span>
@@ -518,32 +533,6 @@
             </div>
 
             <div class="intimacy-perks-panel" id="intimacy-perks-panel"></div>
-          </div>
-
-
-
-          <!-- Evolution Timeline Preview -->
-          <div class="pet-card evolution-preview" style="margin-top: 15px; padding: 15px;">
-            <div
-              style="font-size: 14.4px; font-weight: bold; color: var(--dark); margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
-              <span>🧬</span> 小書蟲進化路線預覽
-            </div>
-            <div class="evolution-steps"
-              style="display: flex; justify-content: space-between; align-items: center; font-size: 18.4px; background: rgba(0,0,0,0.02); padding: 10px; border-radius: 12px; overflow-x: auto; gap: 4px; border: 1px solid #EAECEF;">
-              <span class="evo-step" id="evo-step-1" title="寶寶小書蟲 (Lv.1)"><img src="assets/mascots/avatar_stage1.webp" alt="寶寶小書蟲"></span>
-              <span class="evo-arrow">➡️</span>
-              <span class="evo-step" id="evo-step-2" title="發光小書蟲 (Lv.3)"><img src="assets/mascots/avatar_stage2.webp" alt="發光小書蟲"></span>
-              <span class="evo-arrow">➡️</span>
-              <span class="evo-step" id="evo-step-3" title="秀才眼鏡蟲 (Lv.5)"><img src="assets/mascots/avatar_stage3.webp" alt="秀才眼鏡蟲"></span>
-              <span class="evo-arrow">➡️</span>
-              <span class="evo-step" id="evo-step-4" title="狀元學者蟲 (Lv.8)"><img src="assets/mascots/avatar_stage4.webp" alt="狀元學者蟲"></span>
-              <span class="evo-arrow">➡️</span>
-              <span class="evo-step" id="evo-step-5" title="七彩羽化蝶 (Lv.11)"><img src="assets/mascots/avatar_stage5.webp" alt="七彩羽化蝶"></span>
-              <span class="evo-arrow">➡️</span>
-              <span class="evo-step" id="evo-step-6" title="金冠蝴蝶王 (Lv.13)"><img src="assets/mascots/avatar_stage6.webp" alt="金冠蝴蝶王"></span>
-              <span class="evo-arrow">➡️</span>
-              <span class="evo-step" id="evo-step-7" title="九天化神龍 (Lv.16)"><img src="assets/mascots/avatar_stage7.webp" alt="九天化神龍"></span>
-            </div>
           </div>
 
           <div class="daily-missions-panel" id="daily-missions-panel">
@@ -620,6 +609,7 @@
               <span>按答錯次數排序</span>
             </div>
             <div class="report-list" id="report-mistake-list"></div>
+            <button type="button" class="btn btn-secondary report-practice-btn" id="report-start-mistakes-btn" hidden>練習常錯成語</button>
           </section>
 
           <section class="report-section">
@@ -628,6 +618,7 @@
               <span>優先練這幾個</span>
             </div>
             <div class="report-list" id="report-review-list"></div>
+            <button type="button" class="btn btn-primary report-practice-btn" id="report-start-review-btn" hidden>開始複習</button>
           </section>
         </div>
       </div>
@@ -671,6 +662,13 @@
       <div class="game-play-area" id="game-play-area">
         <!-- Will be dynamically updated by JS according to selected game mode -->
       </div>
+      <aside id="game-learning-feedback" class="learning-feedback" hidden>
+        <div id="game-learning-answer" role="status"></div>
+        <details id="game-learning-example" hidden>
+          <summary>看例句</summary>
+          <p id="game-learning-example-text"></p>
+        </details>
+      </aside>
 
       <!-- Bottom Hint Button or Action Area -->
       <div class="game-footer">
@@ -742,12 +740,24 @@
     </div>
   </div>
 
+  <dialog id="level-preview-dialog" class="modal-card" aria-labelledby="level-preview-title">
+    <h2 id="level-preview-title"></h2>
+    <p id="level-preview-description"></p>
+    <p id="level-preview-status"></p>
+    <form method="dialog" class="level-preview-actions">
+      <button class="btn btn-secondary" value="close" autofocus>返回地圖</button>
+      <button class="btn btn-primary" id="level-preview-start-btn" value="start">開始挑戰</button>
+    </form>
+  </dialog>
+
   <!-- Modal 2: Round Complete Celebration (關卡完成慶祝彈出視窗) -->
   <div class="modal-overlay" id="complete-modal" role="dialog" aria-modal="true">
     <div class="modal-card celebrate-card">
       <div class="celebrate-emoji"><img src="assets/icons/ui_celebrate.webp" alt="" class="celebrate-img"></div>
       <h2 id="complete-title">恭喜完成挑戰！</h2>
       <p id="complete-subtitle">你做得太棒了！</p>
+      <p id="complete-learning-summary" class="learning-feedback" hidden></p>
+      <button id="complete-review-btn" class="btn btn-secondary" type="button" hidden>換個題型再練習</button>
 
       <!-- 星星等第展示 -->
       <div class="level-stars-display" id="complete-stars"
@@ -783,11 +793,11 @@
         </button>
       </div>
 
-      <div class="complete-main-actions" style="display: flex; gap: 10px;">
-        <button id="complete-leave-btn" class="btn btn-secondary btn-large btn-pop" style="flex: 1; padding: 0;">
+      <div class="complete-main-actions">
+        <button id="complete-leave-btn" class="btn btn-secondary btn-large btn-pop">
           <span style="font-size: 0.9em;">回到選關</span>
         </button>
-        <button id="complete-continue-btn" class="btn btn-primary btn-large btn-pop" style="flex: 1; padding: 0;">
+        <button id="complete-continue-btn" class="btn btn-primary btn-large btn-pop">
           <span style="font-size: 0.9em;">下一關</span>
         </button>
       </div>
@@ -899,8 +909,24 @@
   <!-- Modal 3: Level Description Dialog (升級提示) -->
   <div class="toast" id="toast-message"></div>
 
+  <dialog id="duel-dialog" class="modal-card" aria-labelledby="duel-title">
+    <div class="duel-header">
+      <h2 id="duel-title">親子擂台</h2>
+      <button type="button" class="btn btn-secondary" id="duel-back">返回</button>
+    </div>
+    <section id="duel-stage"></section>
+    <section id="duel-exit" hidden>
+      <h3>離開這局？</h3>
+      <p>離開後，這局的作答和比分會清除。</p>
+      <div class="duel-actions">
+        <button type="button" class="btn btn-primary" id="duel-continue">繼續對戰</button>
+        <button type="button" class="btn btn-secondary" id="duel-leave">回主畫面</button>
+      </div>
+    </section>
+  </dialog>
+
   <script src="js/vendor/spine-webgl.min.js"></script>
-  <script type="module" src="app.js?v=1.0.43-2026-12-18-092447"></script>
+  <script type="module" src="app.js?v=1.0.47-2027-01-01-081045"></script>
 </body>
 
 </html>

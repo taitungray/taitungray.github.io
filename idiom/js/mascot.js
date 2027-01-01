@@ -11,6 +11,7 @@ import { DAILY_MISSIONS, ensureDailyMissions, claimDailyMission, recordDailyMiss
 import { renderSocialRewardsPanel } from './social-rewards.js';
 import { shareIdiomCardUnlock, shareMascotGrowth } from './share.js';
 import { loadSpineMascotStage, playSpineMascotReaction } from './spine-mascot.js';
+import { enhanceIdiomCardVisual } from './living-cards.js';
 
 // A. 閃卡稀有度對照
 export function getIdiomRarity(idiomId) {
@@ -97,14 +98,25 @@ function renderIntimacyPerksPanel() {
   `).join("");
 }
 
-function getMascotEvolution(lv) {
-  if (lv >= 16) return { emoji: "🐉", name: "九天化神龍 🐉", img: "assets/mascots/mascot_stage7.webp" };
-  if (lv >= 13) return { emoji: "🦋👑", name: "金冠蝴蝶王 🦋👑", img: "assets/mascots/mascot_stage6.webp" };
-  if (lv >= 11) return { emoji: "🦋", name: "七彩羽化蝶 🦋", img: "assets/mascots/mascot_stage5.webp" };
-  if (lv >= 8) return { emoji: "🐛🎓", name: "狀元學者蟲 🎓", img: "assets/mascots/mascot_stage4.webp" };
-  if (lv >= 5) return { emoji: "🐛👓", name: "秀才眼鏡蟲 👓", img: "assets/mascots/mascot_stage3.webp" };
-  if (lv >= 3) return { emoji: "🐛✨", name: "發光小書蟲 ✨", img: "assets/mascots/mascot_stage2.webp" };
-  return { emoji: "🐛", name: "寶寶小書蟲 🐛", img: "assets/mascots/mascot_stage1.webp" };
+const MASCOT_EVOLUTIONS = [
+  { level: 1, name: "寶寶小書蟲", emoji: "🐛" },
+  { level: 3, name: "發光小書蟲", emoji: "✨" },
+  { level: 5, name: "秀才眼鏡蟲", emoji: "👓" },
+  { level: 8, name: "狀元學者蟲", emoji: "🎓" },
+  { level: 11, name: "七彩羽化蝶", emoji: "🦋" },
+  { level: 13, name: "金冠蝴蝶王", emoji: "🦋👑" },
+  { level: 16, name: "九天化神龍", emoji: "🐉" }
+].map((evolution, index) => ({
+  ...evolution,
+  stage: index + 1,
+  img: `assets/mascots/mascot_stage${index + 1}.webp`,
+  avatar: `assets/mascots/avatar_stage${index + 1}.webp`
+}));
+
+function getMascotEvolution(level) {
+  return MASCOT_EVOLUTIONS.reduce((current, stage) =>
+    level >= stage.level ? stage : current
+  );
 }
 
 // C. 套卡清單定義
@@ -217,6 +229,11 @@ export const CARD_SETS = [
 
 // G. 定時隨機可愛對話機制
 let mascotDialogueTimer = null;
+let pendingPracticeExample = "";
+
+export function setMascotPracticeExample(example) {
+  pendingPracticeExample = example;
+}
 const MASCOT_DIALOGUES = [
   "小書蟲最喜歡跟主人在一起了！ ❤️",
   "主人，小書蟲最喜歡跟主人在一起了！ ❤️",
@@ -268,7 +285,8 @@ function pickMascotDialog(baseDialogs, type = "idle") {
 function changeMascotSpeechRandomly() {
   const speechBubble = document.getElementById("pet-bubble-speech");
   if (speechBubble) {
-    speechBubble.innerText = pickMascotDialog(MASCOT_DIALOGUES, "idle");
+    speechBubble.innerText = pendingPracticeExample || pickMascotDialog(MASCOT_DIALOGUES, "idle");
+    pendingPracticeExample = "";
   }
 }
 
@@ -785,7 +803,7 @@ function showMascotGrowthSharePrompt(newLevel) {
       </div>
       <span class="mascot-growth-badge">親密 Lv.${newLevel}</span>
       <h2>小書蟲更喜歡你了！</h2>
-      <p>${title} · ${evo.name}<br>分享這次成長，讓朋友看看你的小屋進度。</p>
+      <p>${title} · ${evo.name} ${evo.emoji}<br>分享這次成長，讓朋友看看你的小屋進度。</p>
       <div class="mascot-growth-actions">
         <button class="btn btn-secondary btn-large btn-pop" type="button" data-action="close">稍後</button>
         <button class="btn btn-primary btn-large btn-pop" type="button" data-action="share">分享成長</button>
@@ -809,7 +827,7 @@ function showMascotGrowthSharePrompt(newLevel) {
       const result = await shareMascotGrowth({
         level: newLevel,
         title,
-        evolutionName: evo.name,
+        evolutionName: `${evo.name} ${evo.emoji}`,
         imageSrc: evo.img
       });
       showToast(result === "image" ? "已開啟成長圖卡！" : "已開啟分享內容！");
@@ -946,6 +964,15 @@ export function openCardModal(item, isNewDraw = false) {
     activeCardElement.classList.add("flipped");
     closeBtn.style.display = "block";
     modal.classList.add("active");
+  }
+
+  const cardImgContainer = activeCardElement.querySelector(".card-img-container");
+  if (cardImgContainer && item.image) {
+    enhanceIdiomCardVisual(cardImgContainer, item, {
+      rarity,
+      fitMode: "contain",
+      tiltTarget: activeCardElement
+    });
   }
 }
 
@@ -1108,43 +1135,20 @@ function renderDailyMissionsPanel() {
 
 export function renderSubScreenHome() {
   const level = gameState.level;
-  // 獲取進化形態資料的輔助函數
-  const getMascotEvolution = (lv) => {
-    if (lv >= 16) return { emoji: "🐉", name: "九天化神龍 🐉", img: "assets/mascots/mascot_stage7.webp" };
-    if (lv >= 13) return { emoji: "🦋👑", name: "金冠蝴蝶王 🦋👑", img: "assets/mascots/mascot_stage6.webp" };
-    if (lv >= 11) return { emoji: "🦋", name: "七彩羽化蝶 🦋", img: "assets/mascots/mascot_stage5.webp" };
-    if (lv >= 8) return { emoji: "🐛🎓", name: "狀元學者蟲 🎓", img: "assets/mascots/mascot_stage4.webp" };
-    if (lv >= 5) return { emoji: "🐛👓", name: "秀才眼鏡蟲 👓", img: "assets/mascots/mascot_stage3.webp" };
-    if (lv >= 3) return { emoji: "🐛✨", name: "發光小書蟲 ✨", img: "assets/mascots/mascot_stage2.webp" };
-    return { emoji: "🐛", name: "寶寶小書蟲 🐛", img: "assets/mascots/mascot_stage1.webp" };
-  };
-
   const evo = getMascotEvolution(level);
   const nextXP = gameState.intimacyLevel * 40;
   const pct = Math.min(100, (gameState.intimacyXP / nextXP) * 100);
   const intimacyTitle = getMascotIntimacyTitle(gameState.intimacyLevel);
   
-  const imgEl = document.getElementById("pet-display-img");
-  if (imgEl) imgEl.src = evo.img;
-  
-  document.getElementById("pet-display-name").innerText = evo.name.split(" ")[0];
+  document.getElementById("pet-display-name").innerText = evo.name;
   document.getElementById("pet-intimacy-badge").innerText = `親密等級 Lv.${gameState.intimacyLevel}`;
   document.getElementById("pet-intimacy-text").innerText = `${gameState.intimacyXP} / ${nextXP}`;
   document.getElementById("pet-intimacy-title").innerText = intimacyTitle;
   document.getElementById("pet-intimacy-bar").style.width = `${pct}%`;
   renderIntimacyPerksPanel();
   
-  let activeIndex = 1;
-  if (gameState.level >= 16) activeIndex = 7;
-  else if (gameState.level >= 13) activeIndex = 6;
-  else if (gameState.level >= 11) activeIndex = 5;
-  else if (gameState.level >= 8) activeIndex = 4;
-  else if (gameState.level >= 5) activeIndex = 3;
-  else if (gameState.level >= 3) activeIndex = 2;
-
   const petContainer = document.getElementById("pet-display-container");
   if (petContainer) {
-    petContainer.dataset.mascotStage = String(activeIndex);
     if (!petContainer.dataset.spineTapBound) {
       petContainer.dataset.spineTapBound = "1";
       petContainer.addEventListener("click", () => {
@@ -1152,35 +1156,56 @@ export function renderSubScreenHome() {
       });
     }
   }
-  loadSpineMascotStage(activeIndex);
-  
-  for (let i = 1; i <= 7; i++) {
-    const el = document.getElementById(`evo-step-${i}`);
-    if (el) {
-      if (i === activeIndex) {
-        el.className = "evo-step active";
-      } else if (i < activeIndex) {
-        el.className = "evo-step";
-      } else {
-        el.className = "evo-step locked";
+  renderMascotEvolutionPreview(evo, level);
+}
+
+function renderMascotEvolutionPreview(current, level) {
+  const previousButton = document.getElementById("evolution-prev");
+  const nextButton = document.getElementById("evolution-next");
+  const resetButton = document.getElementById("evolution-reset");
+  const selection = document.getElementById("evolution-selection");
+  const mascotImage = document.getElementById("pet-display-img");
+  const pet = document.getElementById("pet-display-container");
+  let selectedStage;
+  const goal = MASCOT_EVOLUTIONS[current.stage];
+  document.getElementById("evolution-goal").textContent = goal
+    ? `還差 ${goal.level - level} 級進化`
+    : "已達最終形態";
+
+  function showStage(stage) {
+    selectedStage = stage;
+    const isPreview = stage !== current;
+    const status = stage.level > level
+      ? `預覽 · Lv.${stage.level} 解鎖`
+      : isPreview ? "預覽 · 已解鎖" : `目前形態 · Lv.${level}`;
+    selection.innerHTML = `<strong>${stage.name}</strong><span>${status}</span>`;
+    pet.dataset.mascotStage = String(stage.stage);
+    pet.toggleAttribute("data-evolution-preview", isPreview);
+    mascotImage.src = stage.img;
+    mascotImage.alt = stage.name;
+    resetButton.hidden = !isPreview;
+    previousButton.disabled = stage.stage === 1;
+    nextButton.disabled = stage.stage === MASCOT_EVOLUTIONS.length;
+    previousButton.onclick = () => showStage(MASCOT_EVOLUTIONS[stage.stage - 2]);
+    nextButton.onclick = () => showStage(MASCOT_EVOLUTIONS[stage.stage]);
+    loadSpineMascotStage(stage.stage).then(loaded => {
+      if (loaded && isPreview && selectedStage === stage && pet.hasAttribute("data-evolution-preview")) {
+        if (window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+          document.getElementById("pet-spine-canvas").animate(
+            [{ opacity: 0.55 }, { opacity: 1 }],
+            { duration: 180, easing: "ease-out" }
+          );
+        }
+        playSpineMascotReaction("touch");
       }
-      if (!el.dataset.evoPreviewBound) {
-        el.dataset.evoPreviewBound = "1";
-        el.addEventListener("click", () => {
-          let maxUnlocked = 1;
-          if (gameState.level >= 16) maxUnlocked = 7;
-          else if (gameState.level >= 13) maxUnlocked = 6;
-          else if (gameState.level >= 11) maxUnlocked = 5;
-          else if (gameState.level >= 8) maxUnlocked = 4;
-          else if (gameState.level >= 5) maxUnlocked = 3;
-          else if (gameState.level >= 3) maxUnlocked = 2;
-          if (i > maxUnlocked) return;
-          sounds.playClick();
-          loadSpineMascotStage(i).then(() => playSpineMascotReaction("touch"));
-        });
-      }
-    }
+    });
   }
+
+  resetButton.onclick = () => {
+    showStage(current);
+    (nextButton.disabled ? previousButton : nextButton).focus();
+  };
+  showStage(current);
 }
 
 export function renderSubScreenCards() {
@@ -1456,6 +1481,11 @@ export function renderSubScreenReport() {
   if (accuracyEl) accuracyEl.innerText = `${report.accuracy}%`;
   if (reviewCountEl) reviewCountEl.innerText = report.reviewCandidates.length;
   if (weekNoteEl) weekNoteEl.innerText = `累積作答 ${report.total} 題`;
+  document.getElementById("report-start-mistakes-btn").hidden = report.mistakes.length === 0;
+  const reviewButton = document.getElementById("report-start-review-btn");
+  const reviewCount = Math.min(3, report.reviewCandidates.length);
+  reviewButton.hidden = reviewCount === 0;
+  reviewButton.textContent = `複習 ${reviewCount} 題`;
 
   renderReportList(
     "report-week-list",

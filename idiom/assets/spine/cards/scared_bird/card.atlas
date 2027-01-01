@@ -1,0 +1,22 @@
+card.webp
+size: 1024, 512
+filter: Linear, Linear
+pma: false
+bg
+  bounds: 0, 0, 512, 512
+fg_bird
+  bounds: 694, 0, 168, 240
+wing_l
+  bounds: 866, 0, 138, 171
+wing_r
+  bounds: 710, 308, 117, 91
+tail
+  bounds: 893, 308, 103, 55
+fg_bow
+  bounds: 516, 0, 174, 304
+fg_arrow
+  bounds: 516, 308, 190, 105
+eyelid_l
+  bounds: 831, 308, 58, 56
+eyelid_r
+  bounds: 516, 417, 40, 52

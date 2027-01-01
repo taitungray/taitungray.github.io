@@ -3,7 +3,7 @@
  * 提供離線遊玩與資源快取
  */
 
-const CACHE_NAME = "idiom-adventure-cache-v82-1797557087";
+const CACHE_NAME = "idiom-adventure-cache-v83-1798762245";
 const ASSETS_TO_CACHE = [
   "index.html",
   "styles.css",
@@ -19,6 +19,16 @@ const ASSETS_TO_CACHE = [
   "js/social-rewards.js",
   "js/checkin.js",
   "js/minigames.js",
+  "js/duel.js",
+  "js/duel-rounds.js",
+  "assets/idioms/play_cow.webp",
+  "assets/idioms/pull_seedling.webp",
+  "assets/idioms/fox_tiger.webp",
+  "assets/idioms/blind_elephant.webp",
+  "assets/idioms/cover_ears_steal.webp",
+  "assets/idioms/carve_boat.webp",
+  "assets/idioms/paint_dragon.webp",
+  "assets/idioms/cup_snake.webp",
   "js/minigames/helpers.js",
   "js/minigames/shape_sound.js",
   "js/minigames/meaning_assoc.js",
@@ -26,6 +36,10 @@ const ASSETS_TO_CACHE = [
   "manifest.json",
   "assets/app_icon.png",
   "assets/icons/boss_level_icon.jpg",
+  "assets/icons/nav_achievements.svg",
+  "assets/icons/mode_duel.webp",
+  "assets/icons/duel_arena.webp",
+  "assets/icons/ui_celebrate.webp",
   "assets/maps/zone-forest-map.webp",
   "assets/idioms/frog_well.webp",
   "assets/idioms/lost_sheep.webp",

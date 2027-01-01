@@ -1,0 +1,14 @@
+card.webp
+size: 1024, 512
+filter: Linear, Linear
+pma: false
+bg
+  bounds: 0, 0, 512, 512
+fg_bird
+  bounds: 516, 0, 298, 218
+fg_notes
+  bounds: 818, 0, 154, 123
+eyelid_l
+  bounds: 976, 0, 38, 36
+eyelid_r
+  bounds: 516, 222, 18, 26

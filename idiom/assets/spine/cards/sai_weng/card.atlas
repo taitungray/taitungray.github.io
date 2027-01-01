@@ -1,0 +1,16 @@
+card.webp
+size: 1024, 704
+filter: Linear, Linear
+pma: false
+bg
+  bounds: 0, 0, 512, 512
+fg_brown_horse
+  bounds: 0, 516, 116, 174
+fg_white_horse
+  bounds: 732, 0, 210, 248
+fg_man
+  bounds: 516, 0, 212, 369
+eyelid_l
+  bounds: 946, 0, 20, 16
+eyelid_r
+  bounds: 970, 0, 20, 16

@@ -1,0 +1,10 @@
+card.webp
+size: 1024, 512
+filter: Linear, Linear
+pma: false
+bg
+  bounds: 0, 0, 512, 512
+fg_goujian
+  bounds: 516, 0, 333, 305
+fg_bile
+  bounds: 853, 0, 43, 214

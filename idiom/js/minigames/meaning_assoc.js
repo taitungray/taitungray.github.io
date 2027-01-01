@@ -7,6 +7,8 @@ import { sounds } from '../audio.js';
 import { unlockIdiom } from '../ui.js';
 import { handleCorrectAnswer, logIncorrectAttempt, addTime, canRenderImageGuess, skipIncompleteImageQuestion } from '../minigames.js';
 import { shuffleArray } from './helpers.js';
+import { getIdiomRarity } from '../mascot.js';
+import { enhanceIdiomCardVisual } from '../living-cards.js';
 
 // 成語語意關係定義 (近義詞/反義詞)
 export const IDIOM_RELATIONS = [
@@ -165,6 +167,11 @@ export function renderImageGuess(container, idiomItem) {
   };
   imgContainer.appendChild(img);
   container.appendChild(imgContainer);
+  enhanceIdiomCardVisual(imgContainer, idiomItem, {
+    rarity: getIdiomRarity(idiomItem.id),
+    fitMode: "contain",
+    showBadge: false
+  });
   
   const slotsContainer = document.createElement("div");
   slotsContainer.className = "answer-slots";

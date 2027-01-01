@@ -2,13 +2,14 @@
  * 成語大冒險 - 遊戲關卡與小遊戲引擎模組
  */
 
-import { gameState, LEVELS_DATA, recordCorrectIdiom, recordIncorrectIdiom, saveGameData, updateCapacityXP, addDrawTickets, applyIntimacyXpBonus, useIntimacyHintShield } from './state.js';
+import { gameState, LEVELS_DATA, getLearningReport, recordCorrectIdiom, recordIncorrectIdiom, saveGameData, updateCapacityXP, addDrawTickets, applyIntimacyXpBonus, useIntimacyHintShield } from './state.js';
 import { sounds } from './audio.js';
 import { confetti } from './confetti.js';
-import { switchScreen, showToast, updateProfileBar, showDetailModal, unlockIdiom, setProceedNext } from './ui.js';
+import { switchScreen, showToast, updateProfileBar, getCurrentAdventureTarget, showDetailModal, unlockIdiom, setProceedNext } from './ui.js';
 import { recordDailyMissionProgress } from './daily-missions.js';
 import { shareRankUp } from './share.js';
 import { GameAnalytics } from './analytics.js';
+import { setMascotPracticeExample } from './mascot.js';
 
 import { shuffleArray } from './minigames/helpers.js';
 import { CHAR_COMPONENTS, renderTypoQuestion, renderSimCharQuestion, renderRadicalQuestion } from './minigames/shape_sound.js';
@@ -16,6 +17,16 @@ import { IDIOM_RELATIONS, renderImageGuess, renderFillQuestion, renderStoryQuest
 import { renderMatchGame, renderChainQuestion, renderCrosswordQuestion, renderBubbleQuestion } from './minigames/reaction_memory.js';
 
 export { shuffleArray };
+
+const roundMistakes = new Map();
+const roundPracticed = new Map();
+let reviewRound = false;
+
+function resetLearningSummary(isReview = false) {
+  roundMistakes.clear();
+  roundPracticed.clear();
+  reviewRound = isReview;
+}
 
 function buildCrosswordPairs(sourceIdioms, requiredIds = []) {
   const requiredIdSet = new Set(requiredIds);
@@ -192,7 +203,7 @@ function scrollAdventureMapToCurrent() {
 
   const containerRect = scrollContainer.getBoundingClientRect();
   const targetRect = target.getBoundingClientRect();
-  const offset = targetRect.top - containerRect.top - 88;
+  const offset = targetRect.top + targetRect.height / 2 - (containerRect.top + containerRect.height / 2);
 
   scrollContainer.scrollTop = scrollContainer.scrollTop + offset;
 }
@@ -241,6 +252,32 @@ function getZoneShortTitle(title, index) {
   return String(index + 1);
 }
 
+function highlightAdventureZone(zoneIndex) {
+  document.querySelectorAll(".zone-jump-btn").forEach(button => {
+    const isCurrent = button.dataset.zoneIndex === String(zoneIndex);
+    button.classList.toggle("active", isCurrent);
+    if (isCurrent) button.setAttribute("aria-current", "location");
+    else button.removeAttribute("aria-current");
+  });
+}
+
+function updateAdventureZoneFromScroll(scrollContainer) {
+  if (!document.getElementById("adventure-view").classList.contains("active")) return;
+  const viewport = scrollContainer.getBoundingClientRect();
+  if (!viewport.height) return;
+
+  const center = viewport.top + viewport.height / 2;
+  const visibleZone = Array.from(scrollContainer.querySelectorAll("[data-adventure-zone-index]")).find(zone => {
+    const bounds = zone.getBoundingClientRect();
+    return bounds.top <= center && center < bounds.bottom;
+  });
+  if (visibleZone) highlightAdventureZone(visibleZone.dataset.adventureZoneIndex);
+}
+
+function handleAdventureMapScroll(event) {
+  updateAdventureZoneFromScroll(event.currentTarget);
+}
+
 function scrollAdventureMapToZone(zoneIndex) {
   const adventureView = document.getElementById("adventure-view");
   const scrollContainer = document.querySelector("#dashboard-screen .dashboard-panel-scroll");
@@ -252,9 +289,7 @@ function scrollAdventureMapToZone(zoneIndex) {
   const offset = targetRect.top - containerRect.top - 8;
   scrollContainer.scrollTop = scrollContainer.scrollTop + offset;
 
-  document.querySelectorAll(".zone-jump-btn").forEach(button => {
-    button.classList.toggle("active", button.dataset.zoneIndex === String(zoneIndex));
-  });
+  highlightAdventureZone(zoneIndex);
 }
 
 function trySpawnMapEvent() {
@@ -286,6 +321,7 @@ export function renderAdventureMap() {
   trySpawnMapEvent();
   const container = document.getElementById("adventure-map-container");
   if (!container) return;
+  container.closest(".dashboard-panel-scroll")?.addEventListener("scroll", handleAdventureMapScroll, { passive: true });
   
   container.innerHTML = "";
   const zoneJumpHost = document.getElementById("adventure-zone-jump-container");
@@ -293,7 +329,7 @@ export function renderAdventureMap() {
     zoneJumpHost.innerHTML = "";
   }
 
-  const currentTargetLevel = LEVELS_DATA.find(level => (gameState.levelStars[`level_${level.id}`] || 0) === 0);
+  const currentTargetLevel = getCurrentAdventureTarget();
   const allLevelsCompleted = !currentTargetLevel;
   const currentTargetZoneTitle = currentTargetLevel?.zoneTitle || LEVELS_DATA[LEVELS_DATA.length - 1]?.zoneTitle || "";
   const zones = getAdventureZones();
@@ -307,6 +343,7 @@ export function renderAdventureMap() {
     button.className = `zone-jump-btn ${isActiveZone ? "active" : ""}`;
     button.dataset.zoneIndex = String(index);
     button.setAttribute("aria-label", `前往${zone.title}`);
+    if (isActiveZone) button.setAttribute("aria-current", "location");
     button.innerHTML = `
       <span class="zone-jump-index">${getZoneShortTitle(zone.title, index)}</span>
     `;
@@ -384,9 +421,7 @@ export function renderAdventureMap() {
 
     node.setAttribute("role", "button");
     node.setAttribute("aria-label", `${level.title}，${isUnlocked ? (isCompleted ? `已完成 ${stars} 顆星` : "可挑戰") : "尚未解鎖"}`);
-    if (isUnlocked) {
-      node.tabIndex = 0;
-    }
+    node.tabIndex = 0;
     
     const modeLabel = getLevelModeShortLabel(level.mode, level.isBoss);
     let nodeContent = level.isBoss ? "👑" : level.id;
@@ -423,19 +458,8 @@ export function renderAdventureMap() {
       ${eventBadgeHtml}
     `;
     
-    if (isUnlocked) {
-      const startLevel = () => {
-        if (hasEvent) {
-          const introModal = document.getElementById("map-event-intro-modal");
-          if (introModal) {
-            introModal.classList.add("active");
-            introModal.dataset.eventLevelId = String(level.id);
-            sounds.playClick();
-          }
-        } else {
-          startAdventureLevel(level.id);
-        }
-      };
+    {
+      const startLevel = () => showLevelPreview(level, isUnlocked, stars);
       node.addEventListener("click", startLevel);
       node.addEventListener("keydown", (event) => {
         if (event.key === "Enter" || event.key === " ") {
@@ -450,13 +474,15 @@ export function renderAdventureMap() {
   
   // Ultimate Claim logic at the end
   const ultimateClaimId = "ultimate_dragon";
-  const isUltimateReady = LEVELS_DATA.every(level => (gameState.levelStars[`level_${level.id}`] || 0) > 0);
+  const isUltimateReady = allLevelsCompleted;
   const isUltimateClaimed = gameState.claimedSets.includes(ultimateClaimId);
-  const ultimateStatusClass = isUltimateClaimed ? "completed" : (isUltimateReady ? "play" : "locked");
-  const ultimateStatusText = isUltimateClaimed ? "已完成 🐉" : (isUltimateReady ? "領取 ✨" : "期待中");
+  const ultimateStatusClass = !isUltimateReady ? "locked" : (isUltimateClaimed ? "completed" : "play");
+  const ultimateStatusText = !isUltimateReady ? "終章未解鎖" : (isUltimateClaimed ? "獎勵已領取" : "領取終章獎勵");
 
-  const ultimateNode = document.createElement("div");
-  ultimateNode.className = `path-node boss-node ${ultimateStatusClass}`;
+  const ultimateNode = document.createElement("button");
+  ultimateNode.type = "button";
+  ultimateNode.className = `path-node boss-node adventure-finale-node ${ultimateStatusClass}`;
+  ultimateNode.setAttribute("aria-label", ultimateStatusText);
   if (allLevelsCompleted) {
     ultimateNode.dataset.currentAdventureTarget = "true";
   }
@@ -465,9 +491,8 @@ export function renderAdventureMap() {
     <div class="node-image-wrap">
       <img class="node-image" src="assets/app_icon.png" alt="">
     </div>
-    <span class="node-level-chip">🐉</span>
-    <span class="node-mode-chip">終章</span>
-    <div class="node-stars">${ultimateStatusText}</div>
+    <span class="node-level-chip" aria-hidden="true">${isUltimateReady ? "🐉" : "🔒"}</span>
+    <span class="node-mode-chip">${ultimateStatusText}</span>
   `;
   
   if (isUltimateReady && !isUltimateClaimed) {
@@ -491,10 +516,7 @@ export function renderAdventureMap() {
     });
   }
   
-  const finale = document.createElement("div");
-  finale.className = "adventure-map-finale";
-  finale.appendChild(ultimateNode);
-  container.appendChild(finale);
+  currentPathContainer.appendChild(ultimateNode);
 
   // Use requestAnimationFrame to ensure nodes are laid out before drawing SVG paths
   requestAnimationFrame(() => {
@@ -573,6 +595,7 @@ if (!window._mapResizeListenerAttached) {
 }
 
 export function startMapEventChallenge(levelId) {
+  resetLearningSummary();
   if (!gameState.mapEvent || String(gameState.mapEvent.levelId) !== String(levelId)) return;
   sounds.playClick();
   
@@ -604,8 +627,10 @@ export function startMapEventChallenge(levelId) {
 export function startAdventureLevel(levelId) {
   const level = LEVELS_DATA.find(l => l.id === levelId);
   if (!level) return;
+  resetLearningSummary();
   
   sounds.playClick();
+  gameState.isMapEvent = false;
   gameState.isAdventureMode = true;
   gameState.currentPlayingLevel = levelId;
   gameState.currentMode = level.mode;
@@ -688,7 +713,51 @@ export function startAdventureLevel(levelId) {
   }
 }
 
+function showLevelPreview(level, isUnlocked, stars) {
+  const dialog = document.getElementById("level-preview-dialog");
+  const format = level.mode === "time" ? "限時作答"
+    : level.mode === "match" || level.mode === "crossword" ? "1 道挑戰"
+    : `${level.idiomIds.length} 題`;
+  document.getElementById("level-preview-title").textContent = level.title;
+  document.getElementById("level-preview-description").textContent = `${level.desc} ${format}`;
+  document.getElementById("level-preview-status").textContent = !isUnlocked
+    ? `完成第 ${level.id - 1} 關後解鎖`
+    : stars > 0 ? `已獲得 ${stars} 顆星` : "可以挑戰";
+  document.getElementById("level-preview-start-btn").hidden = !isUnlocked;
+  dialog.dataset.levelId = level.id;
+  dialog.returnValue = "";
+  dialog.showModal();
+}
+
+function enterAdventureLevel(levelId) {
+  if (gameState.mapEvent?.levelId === levelId) {
+    const introModal = document.getElementById("map-event-intro-modal");
+    introModal.classList.add("active");
+    introModal.dataset.eventLevelId = String(levelId);
+    sounds.playClick();
+    return;
+  }
+  startAdventureLevel(levelId);
+}
+
 export function initAdventureTabEvents() {
+  document.getElementById("report-start-review-btn").addEventListener("click", () => startNewRound("review"));
+  document.getElementById("report-start-mistakes-btn").addEventListener("click", () => {
+    const questions = getLearningReport().mistakes.slice(0, 3).map(entry => entry.item);
+    startNewRound("review", questions);
+  });
+  document.getElementById("complete-review-btn").addEventListener("click", () => {
+    const questions = [...roundMistakes.values()].slice(0, 3);
+    if (!questions.length) return;
+    document.getElementById("complete-modal").classList.remove("active");
+    startNewRound("review", questions, gameState.currentMode === "story" ? "fill" : "story");
+  });
+  const preview = document.getElementById("level-preview-dialog");
+  preview.addEventListener("close", () => {
+    const levelId = Number(preview.dataset.levelId);
+    if (preview.returnValue === "start" && levelId <= gameState.currentAdventureLevel) enterAdventureLevel(levelId);
+  });
+
   const tabAdventure = document.getElementById("dash-tab-adventure");
   const tabChallenge = document.getElementById("dash-tab-challenge");
   const viewAdventure = document.getElementById("adventure-view");
@@ -738,7 +807,11 @@ export function initAdventureTabEvents() {
   });
 }
 
-export function startNewRound(mode) {
+export function startNewRound(mode, retryQuestions = null, reviewMode = "story") {
+  const reviewQuestions = mode === "review"
+    ? retryQuestions ?? getLearningReport().reviewCandidates.slice(0, 3).map(entry => entry.item)
+    : null;
+  if (reviewQuestions?.length === 0) return;
   const card = document.getElementById(`mode-${mode}`);
   if (card && card.classList.contains("locked")) {
     sounds.playTone(440, 'sine', 0.08);
@@ -753,18 +826,26 @@ export function startNewRound(mode) {
   }
 
   sounds.playClick();
+  resetLearningSummary(Boolean(reviewQuestions));
+  gameState.isMapEvent = false;
   gameState.isAdventureMode = false;
   gameState.currentPlayingLevel = null;
-  gameState.currentMode = mode;
+  gameState.currentMode = reviewQuestions ? reviewMode : mode;
   gameState.currentQuestionIndex = 0;
   gameState.roundAccuracy = true;
   gameState.roundCorrectAnswers = 0;
   gameState.comboStreak = 0;
+  gameState.isBossFight = false;
+  document.getElementById("boss-fight-ui").style.display = "none";
   
   let modeName = "";
   let pool = [];
   
-  if (mode === 'image') {
+  if (reviewQuestions) {
+    modeName = reviewMode === "fill" ? "填空複習" : "情境複習";
+    pool = reviewQuestions;
+    gameState.roundTotalQuestions = pool.length;
+  } else if (mode === 'image') {
     modeName = "看圖猜成語";
     pool = IDIOMS_DATA.filter(item => item.image && item.letters && item.letters.length > 0);
     pool = shuffleArray(pool).slice(0, 5);
@@ -885,6 +966,11 @@ export function skipIncompleteImageQuestion(message = "這題圖片資料不完�
 }
 
 export function loadQuestion() {
+  document.getElementById("game-screen").classList.toggle("game-boss-active", gameState.isBossFight);
+  const feedback = document.getElementById("game-learning-feedback");
+  feedback.hidden = true;
+  document.getElementById("game-learning-example").open = false;
+  document.getElementById("game-learning-answer").textContent = "";
   const currentQuestion = gameState.currentRoundQuestions[gameState.currentQuestionIndex];
   
   const progText = document.getElementById("game-progress-text");
@@ -971,20 +1057,19 @@ export function logIncorrectAttempt(idiomItem = null) {
   if (gameState.currentMode !== 'time' && useIntimacyHintShield()) {
     gameState.roundAccuracy = true;
     showToast("💡 小書蟲守護你：這次答錯不扣完美，今天還幫你留住一次機會！");
-    showLearningFeedback();
+    showLearningFeedback(idiomItem);
     saveGameData();
     return;
   }
 
   if (gameState.isBossFight) {
     addTime(-3);
-    const playArea = document.getElementById("game-play-area");
-    if (playArea) {
-      playArea.classList.remove("shake-screen");
-      void playArea.offsetWidth;
-      playArea.classList.add("shake-screen");
-      setTimeout(() => playArea.classList.remove("shake-screen"), 500);
-    }
+    document.getElementById("game-timer").animate(
+      [{ backgroundColor: "#a82938", color: "#fff", offset: 0 },
+        { backgroundColor: "#a82938", color: "#fff", offset: 0.6 },
+        {}],
+      { duration: 450 }
+    );
   }
 
   if (!gameState.stats) {
@@ -993,7 +1078,7 @@ export function logIncorrectAttempt(idiomItem = null) {
   gameState.stats.totalQuestions++;
   getQuestionIdiomIds(idiomItem).forEach(id => recordIncorrectIdiom(id));
   gameState.comboStreak = 0;
-  showLearningFeedback();
+  showLearningFeedback(idiomItem);
   saveGameData();
 }
 
@@ -1002,6 +1087,7 @@ export function handleCorrectAnswer(idiomItem, secondIdiomItem) {
     gameState.stats = { totalQuestions: 0, correctQuestions: 0, shapeXP: 0, meaningXP: 0, assocXP: 0, reactionXP: 0, memoryXP: 0 };
   }
   if (idiomItem) {
+    if (idiomItem.id && idiomItem.idiom) roundPracticed.set(idiomItem.id, idiomItem);
     sounds.playSuccess();
     unlockIdiom(idiomItem.id);
     recordCorrectIdiom(idiomItem.id);
@@ -1015,6 +1101,7 @@ export function handleCorrectAnswer(idiomItem, secondIdiomItem) {
     updateCapacityXP(gameState.currentMode);
   }
   if (secondIdiomItem) {
+    if (secondIdiomItem.id && secondIdiomItem.idiom) roundPracticed.set(secondIdiomItem.id, secondIdiomItem);
     unlockIdiom(secondIdiomItem.id);
     recordCorrectIdiom(secondIdiomItem.id);
     gameState.stats.totalQuestions++;
@@ -1120,25 +1207,41 @@ function updateComboStreak() {
   }
 }
 
-function showLearningFeedback() {
+function showLearningFeedback(answerItem) {
   const currentQuestion = gameState.currentRoundQuestions[gameState.currentQuestionIndex];
-  const idiomItem = getFeedbackIdiomItem(currentQuestion);
+  if (!answerItem && gameState.currentMode === "match") {
+    showToast("試著把成語和相符的解釋配成一組。");
+    return;
+  }
+  const idiomItem = answerItem || getFeedbackIdiomItem(currentQuestion);
   if (!idiomItem) {
     showToast("再想想，答案其實藏在題目的線索裡！");
     return;
   }
 
-  const explanation = idiomItem.explanation ? idiomItem.explanation.replace(/。.*$/, "。") : "再讀一次題目線索。";
-  showToast(`學習一下：「${idiomItem.idiom}」${explanation}`);
+  const explanation = idiomItem.explanation?.match(/^[^。！？]+[。！？]?/)?.[0] || "再讀一次題目線索。";
+  if (idiomItem.id && idiomItem.fillIn?.sentence) roundMistakes.set(idiomItem.id, idiomItem);
+  if (gameState.currentMode === "time") {
+    showToast(`「${idiomItem.idiom}」${explanation}`);
+    return;
+  }
+  const feedback = document.getElementById("game-learning-feedback");
+  const example = idiomItem.example || idiomItem.fillIn?.sentence;
+  document.getElementById("game-learning-answer").textContent = `正解是「${idiomItem.idiom}」。${explanation}`;
+  const exampleDetails = document.getElementById("game-learning-example");
+  exampleDetails.open = false;
+  exampleDetails.hidden = !example;
+  document.getElementById("game-learning-example-text").textContent = example || "";
+  feedback.hidden = false;
 }
 
 function getFeedbackIdiomItem(question) {
   if (!question) return null;
   if (question.idiom && question.explanation) return question;
-  if (question.from && question.from.idiom) return question.from;
+  if (question.to && question.to.idiom) return question.to;
   if (question.idiomA && question.idiomA.idiom) return question.idiomA;
-  if (question.a) {
-    return IDIOMS_DATA.find(item => item.idiom === question.a) || null;
+  if (question.b) {
+    return IDIOMS_DATA.find(item => item.idiom === question.b) || null;
   }
   return null;
 }
@@ -1363,6 +1466,22 @@ export function showRoundComplete() {
 }
 
 function finishRoundCompleteRender(totalEarnedXP, accuracy, isLeveledUp, intimacyBonusXP = 0) {
+  const summary = document.getElementById("complete-learning-summary");
+  const practiced = [...roundPracticed.values()];
+  const firstTry = practiced.filter(item => !roundMistakes.has(item.id)).length;
+  const example = practiced.find(item => item.example);
+  summary.hidden = !practiced.length && !reviewRound;
+  summary.textContent = reviewRound
+    ? `原先答錯的 ${gameState.roundTotalQuestions} 題，這次有 ${firstTry} 題一次答對。`
+    : `本輪答對 ${practiced.length} 個成語。`;
+  if (example) {
+    summary.textContent += ` 小書蟲：「${example.example}」`;
+    if (reviewRound && firstTry > 0) {
+      const masteredExample = practiced.find(item => item.example && !roundMistakes.has(item.id));
+      if (masteredExample) setMascotPracticeExample(masteredExample.example);
+    }
+  }
+  document.getElementById("complete-review-btn").hidden = !roundMistakes.size;
   // We no longer blindly override complete-continue-btn here since endRound handles it.
   // 額外發放能量獎勵
   let isPassed = !gameState.isAdventureMode || (gameState.isAdventureMode && (Math.round((gameState.roundCorrectAnswers / gameState.roundTotalQuestions) * 100) >= 50));

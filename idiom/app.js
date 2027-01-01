@@ -25,6 +25,7 @@ import { petFeedAction, petTouchAction, gachaDrawAction, gachaTenDrawAction, clo
 import { initDailyCheckIn } from './js/checkin.js';
 import { DAILY_MISSIONS } from './js/daily-missions.js';
 import { enableDragScroll } from './js/drag-scroll.js';
+import { initDuel } from './js/duel.js';
 
 let _minigamesAPI = null;
 async function getMinigames() {
@@ -36,7 +37,12 @@ async function getMinigames() {
 
 async function showAdventureDashboard() {
   switchScreen("dashboard");
-  (await getMinigames()).renderAdventureMap();
+  const minigames = await getMinigames();
+  if (document.getElementById("challenge-view").classList.contains("active")) {
+    document.getElementById("dash-tab-adventure").click();
+  } else {
+    minigames.renderAdventureMap();
+  }
 }
 
 function scrollMascotHomeToTop() {
@@ -109,6 +115,7 @@ async function guideToDailyMission(missionId) {
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
+  const duel = initDuel();
   // 啟用全域拖曳滾動功能，套用在常見的可滾動區塊
   enableDragScroll('.dashboard-scrollable, .dashboard-panel-scroll, .mascot-screen-content, .library-panel, .modal-body, .scrollable');
 
@@ -154,6 +161,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   if (App) {
     App.addListener('backButton', () => {
+      if (duel.open) {
+        duel.back();
+        return;
+      }
       // 1. 優先關閉 Modal
       const detailModal = document.getElementById("detail-modal");
       if (detailModal && detailModal.classList.contains("active")) {
@@ -432,7 +443,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   // 導覽鈕
   document.getElementById("nav-adventure").addEventListener("click", () => {
     sounds.playClick();
-    if (document.getElementById('nav-adventure').classList.contains('active')) return;
     showAdventureDashboard();
   });
   document.getElementById("nav-library").addEventListener("click", () => {
@@ -497,7 +507,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (gameState.currentMode === 'time') {
       (await getMinigames()).stopTimer();
     }
-    switchScreen("dashboard");
+    if (gameState.isAdventureMode) await showAdventureDashboard();
+    else switchScreen("dashboard");
   });
 
   const detailModal = document.getElementById("detail-modal");

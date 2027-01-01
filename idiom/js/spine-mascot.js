@@ -242,7 +242,7 @@ export async function loadSpineMascotStage(stageIdx = 1) {
     return true;
   } catch (err) {
     console.warn(`[SpineMascot] Failed to load stage ${safeStage}:`, err);
-    setSpineDomVisibility(false);
+    if (requestedStage === safeStage) setSpineDomVisibility(false);
     return false;
   }
 }
